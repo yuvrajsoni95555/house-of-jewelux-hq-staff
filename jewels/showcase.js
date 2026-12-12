@@ -16,14 +16,122 @@ const collection = [
  ['07-canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
 ].map(([src,word,name,desc,kind,tone])=>{
  const slug=src.slice(3);
- return {slug,word,name,desc,kind,tone,src:url(src+'.webp'),room:url(src+'-room.webp')};
+ return {slug,word,name,desc,kind,tone,link:'jewellery.html?piece='+slug,src:url(src+'.webp'),room:url(src+'-room.webp')};
 });
 const N=collection.length, total=number(N-1);
+// One foreground ensures that two cutouts or display words can never overlap.
+function mountHero(hero, initial, listen, motion) {
+ const get = selector => hero.querySelector(selector);
+ const layer = get('.feature-layer'), art = get('.feature-art'), cursor = get('.drag-cursor');
+ const label = get('.feature-label'), title = get('h2'), link = get('a');
+ const room = get('.feature-room'), nextRoom = get('.feature-next');
+ let current = initial, target = initial, moving = false, nextDirection = 1;
+ function render(i) {
+   const p = collection[i];
+   layer.dataset.piece = p.slug;
+   get('.feature-word').textContent = p.word;
+   art.alt = p.name;
+   art.src = p.src;
+   label.textContent = 'The Rivane Edit / ' + number(i);
+   title.textContent = p.name;
+   get('.feature-body').textContent = p.desc;
+   link.href = p.link;
+   link.setAttribute('aria-label','Explore piece — ' + p.name);
+   get('.feature-count').textContent = number(i) + ' / ' + total;
+   get('.announcement').textContent = p.name + ', ' + (i+1) + ' of ' + N;
+ }
+ function backdrop(node,i) {
+   node.style.backgroundImage = 'url("' + collection[i].room + '")';
+   node.dataset.piece = collection[i].slug;
+ }
+ backdrop(room,initial);
+ render(initial);
+ // The scroll edit preloads the same URLs. Wait for decoding before fading out.
+ const ready = src => {
+   const img = new Image();
+   img.src = src;
+   return img.decode();
+ };
+ const fade = (element,frames,duration) => motion.matches ? Promise.resolve() :
+   element.animate(frames,{duration,easing:'cubic-bezier(.25,.65,.3,1)',fill:'backwards'}).finished;
+ async function show(i, direction) {
+   target = i;
+   nextDirection = direction;
+   if (moving || current === i) return;
+   moving = true;
+   try {
+     const p = collection[i];
+     await Promise.all([ready(p.src),ready(p.room)]);
+     if (!hero.isConnected) return;
+     backdrop(nextRoom,i);
+     const background = fade(nextRoom,[{opacity:0},{opacity:1}],540).then(()=>{
+       backdrop(room,i);
+     });
+     await fade(layer,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX('+(-direction*24)+'px)'}],175);
+     render(i);
+     current = i;
+     if(!preview && location.protocol!=='file:') history.replaceState(history.state,'','#'+p.slug);
+     await Promise.all([background,fade(layer,[{opacity:0,transform:'translateX('+(direction*32)+'px)'},{opacity:1,transform:'translateX(0)'}],385)]);
+   } catch (error) {
+     get('.announcement').textContent = 'Unable to load this piece. Please try again.';
+   } finally {
+     moving = false;
+     if (hero.isConnected && target !== i) show(target,nextDirection);
+     else target = current;
+   }
+ }
+ const step = dir => show((target+dir+N)%N,dir);
+ let down;
+ listen(hero,'pointerdown',e=>{
+   if(!e.isPrimary || e.button!==0 || e.target.closest('a,button')) return;
+   down = {x:e.clientX,y:e.clientY,id:e.pointerId};
+   hero.setPointerCapture(e.pointerId);
+   if(e.pointerType==='mouse') hero.focus({preventScroll:true});
+ });
+ listen(hero,'lostpointercapture',e=>{ if(down?.id===e.pointerId) down=null });
+ listen(hero,'pointerup',e=>{
+   if(down?.id!==e.pointerId) return;
+   const x=e.clientX-down.x, y=e.clientY-down.y;
+   down=null;
+   if(Math.abs(x)>Math.min(54,hero.clientWidth*.11) && Math.abs(x)>Math.abs(y)*1.25) step(x<0?1:-1);
+ });
+ listen(hero,'keydown',e=>{
+   if(hero.getBoundingClientRect().bottom<=hero.clientHeight*.35 || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
+   e.preventDefault();
+   if(!e.repeat) step(e.key==='ArrowRight'?1:-1);
+ });
+ // Latch the whole wheel burst, including small momentum events, until it goes quiet.
+ let last=-Infinity, distance=0, latched=false;
+ listen(hero,'wheel',e=>{
+   if(e.ctrlKey || e.metaKey) return;
+   if(e.timeStamp-last>230){distance=0;latched=false}
+   last=e.timeStamp;
+   if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.2) return;
+   e.preventDefault();
+   if(latched) return;
+   distance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?hero.clientWidth:1);
+   if(Math.abs(distance)>=42){latched=true;step(Math.sign(distance))}
+ },{passive:false});
+ const fine=matchMedia('(hover:hover) and (pointer:fine) and (min-width:701px)');
+ const hideCursor=()=>hero.classList.remove('tracking');
+ listen(hero,'pointermove',e=>{
+   if(!fine.matches || e.pointerType!=='mouse' || e.target.closest('a,button')) return hideCursor();
+   const r=hero.getBoundingClientRect();
+   cursor.style.transform='translate3d('+(e.clientX-r.left)+'px,'+(e.clientY-r.top)+'px,0) translate(-50%,-50%)';
+   hero.classList.add('tracking');
+ });
+ listen(fine,'change',hideCursor);
+ listen(hero,'pointerleave',hideCursor);
+ listen(hero,'pointercancel',hideCursor);
+ listen(link,'pointerenter',hideCursor);
+ return i=>show(i,i>current?1:-1);
+}
+
 class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=edit-20261213-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=swipe-1')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +140,48 @@ class RivaneJewels extends HTMLElement{
    const listen=(node,type,fn,options={})=>node.addEventListener(type,fn,{...options,signal:this.events.signal});
    const find=q=>root.querySelector(q);
    this.find=find;
-   root.innerHTML=style+`
+   const requested=new URLSearchParams(location.search).get('piece');
+   const piece=collection.find(p=>p.slug===requested);
+   const details=`
+     <div class="detail-header"><span class="micro">RIVANE &nbsp; / &nbsp; A closer look</span>${piece ? `<a class="return micro" href="jewellery.html#${piece.slug}">← Back to the edit</a>` : '<button type="button" class="close" aria-label="Close details">×</button>'}</div>
+     <div class="focus">
+      <button class="zoom" type="button" aria-label="Zoom image" aria-pressed="false"><img alt=""></button>
+      <div class="detail-copy">
+       <p class="kicker"></p><h2 id="product-title"></h2><p class="body"></p>
+       <div class="tools"><button type="button" data-surface="light">Ivory</button><button type="button" data-surface="dark">Black</button>${preview?'<button type="button" data-surface="original">Original photo</button>':''}</div>
+       <p class="foot">Select the image to zoom in.</p>
+       ${preview?'<p class="foot">AI-edited preview. Check the setting and link pattern against the original before listing.</p>':''}
+      </div>
+     </div>
+   `;
+   root.innerHTML=style+(piece ? `<section class="product-view" aria-labelledby="product-title">${details}</section>` : `
+    <section class="feature" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured jewellery" aria-describedby="gestures">
+     <p class="sr" id="gestures">Swipe, drag or use the left and right arrow keys to change pieces.</p>
+     <div class="feature-room"></div><div class="feature-room feature-next"></div>
+     <div class="feature-shade"></div>
+     <div class="feature-layer">
+      <div class="feature-visual">
+       <div class="feature-word" aria-hidden="true"></div>
+       <img class="feature-art" alt="" draggable="false" fetchpriority="high">
+      </div>
+      <div class="feature-copy">
+       <p class="feature-label micro"></p>
+       <h2></h2>
+       <p class="feature-body"></p>
+       <a class="explore micro" draggable="false">Explore piece <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+     </div>
+     <p class="feature-tag micro">Everyday.<br>Elevated.</p>
+     <div class="feature-meta micro"><span class="gesture-tip">Drag to explore</span><span class="feature-count"></span></div>
+     <div class="drag-cursor" aria-hidden="true">← DRAG →</div>
+     <span class="sr announcement" aria-live="polite" aria-atomic="true"></span>
+    </section>
+    <section class="list" id="all" aria-labelledby="all-title">
+     <p class="kicker">01 — ${total} &nbsp; / &nbsp; The full edit</p>
+     <h2 class="list-title" id="all-title">The <i>collection.</i></h2>
+     <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb ${p.slug}"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
+     <button type="button" class="back">Back to top <span aria-hidden="true">↑</span></button>
+    </section>
     <div class="track" role="region" aria-label="The RIVANE jewellery edit">
       <div class="stage">
        ${collection.map((p,i)=>`<section class="scene ${p.slug}" aria-label="${p.name}, piece ${i+1} of ${N}" style="opacity:${i?0:1}" ${i?'inert aria-hidden="true"':''}>
@@ -52,31 +201,8 @@ class RivaneJewels extends HTMLElement{
        <button class="hint micro" data-step="1">Scroll to explore <span aria-hidden="true">↓</span></button>
       </div>
     </div>
-    <section class="list" id="all" aria-labelledby="all-title">
-     <p class="kicker">01 — ${total} &nbsp; / &nbsp; The full edit</p>
-     <h2 class="list-title" id="all-title">The <i>collection.</i></h2>
-     <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb ${p.slug}"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
-     <button type="button" class="back" data-go="0">Back to the edit <span aria-hidden="true">↑</span></button>
-    </section>
-    <dialog aria-labelledby="product-title">
-     <div class="detail-header"><span class="micro">RIVANE &nbsp; / &nbsp; A closer look</span><button type="button" class="close" aria-label="Close details">×</button></div>
-     <div class="focus">
-      <button class="zoom" type="button" aria-label="Zoom image" aria-pressed="false"><img alt=""></button>
-      <div class="detail-copy">
-       <p class="kicker"></p><h2 id="product-title"></h2><p class="body"></p>
-       <div class="tools"><button type="button" data-surface="light">Ivory</button><button type="button" data-surface="dark">Black</button>${preview?'<button type="button" data-surface="original">Original photo</button>':''}</div>
-       <p class="foot">Select the image to zoom in.</p>
-       ${preview?'<p class="foot">AI-edited preview. Check the setting and link pattern against the original before listing.</p>':''}
-      </div>
-     </div>
-    </dialog>`;
-   this.track=find('.track');this.stage=find('.stage');this.dialog=find('dialog');
-   listen(this.stage,'transitionend',e=>{
-     if(e.propertyName==='opacity'&&e.target.matches('.scene')&&e.target.getAttribute('aria-hidden')==='true')e.target.style.visibility='hidden';
-   });
-   this.layers=[...root.querySelectorAll('.scene')].map(scene=>({scene,room:scene.querySelector('.room'),piece:scene.querySelector('.piece'),word:scene.querySelector('.word'),copy:scene.querySelector('.copy')}));
-   this.buttons=[...root.querySelectorAll('[data-go]:not(.back)')];
-   this.hint=find('.hint');
+    <dialog aria-labelledby="product-title">${details}</dialog>`);
+   this.dialog=find('dialog');
    const zoom=find('.zoom');
    const surface=name=>{
      zoom.classList.remove('big');zoom.setAttribute('aria-pressed','false');
@@ -86,10 +212,19 @@ class RivaneJewels extends HTMLElement{
      pic.alt=collection[this.index].name+(name==='original'?' — original photo':'');
      for(const b of root.querySelectorAll('[data-surface]'))b.setAttribute('aria-pressed',String(b.dataset.surface===name));
    };
+   const populate=index=>{
+    this.index=index;const p=collection[this.index];
+    zoom.classList.toggle('duet',p.slug==='duet');
+    find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
+    find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
+    const original=find('[data-surface=original]');if(original)original.hidden=!preview.refs[p.slug];
+    surface('light');
+   };
    listen(root,'click',e=>{
     if(e.target===this.dialog){this.dialog.close();return}
     const b=e.target.closest('button');if(!b)return;
-    if(b.hasAttribute('data-go'))return this.go(Number(b.dataset.go),b.classList.contains('back'));
+    if(b.classList.contains('back')){window.scrollTo({top:0,behavior:this.motion.matches?'instant':'smooth'});find('.feature').focus({preventScroll:true});return}
+    if(b.hasAttribute('data-go'))return this.go(Number(b.dataset.go));
     if(b===this.hint){if(this.active===N-1)this.all();else this.go(this.active+1);return}
     if(b.classList.contains('close')){this.dialog.close();return}
     if(b===zoom){
@@ -99,19 +234,29 @@ class RivaneJewels extends HTMLElement{
     }
     if(b.dataset.surface){surface(b.dataset.surface);return}
     if(b.dataset.detail===undefined)return;
-    this.index=Number(b.dataset.detail);const p=collection[this.index];
-    zoom.classList.toggle('duet',p.slug==='duet');
-    find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
-    find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
-    const original=find('[data-surface=original]');if(original)original.hidden=!preview.refs[p.slug];
-    surface('light');this.savedOverflow=document.documentElement.style.overflow;
+    populate(Number(b.dataset.detail));
+    this.savedOverflow=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';this.dialog.showModal();this.dialog.scrollTop=0;
    });
-   listen(this.dialog,'close',()=>{document.documentElement.style.overflow=this.savedOverflow||'';this.requestPaint()});
+   if(this.dialog) listen(this.dialog,'close',()=>{document.documentElement.style.overflow=this.savedOverflow||'';this.requestPaint()});
    listen(zoom,'pointermove',e=>{
     if(!zoom.classList.contains('big')||e.pointerType!=='mouse')return;
     const r=zoom.getBoundingClientRect();zoom.style.setProperty('--origin',((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%');
    });
+   if(piece){
+     document.title=piece.name+' | RIVANE';
+     populate(collection.indexOf(piece));
+     return;
+   }
+   const hashIndex=()=>collection.findIndex(p=>p.slug===location.hash.slice(1)||(location.hash==='#cufflinks'&&p.kind==='Cufflinks'));
+   const selectHero=mountHero(find('.feature'),Math.max(0,hashIndex()),listen,this.motion);
+   this.track=find('.track');this.stage=find('.stage');
+   listen(this.stage,'transitionend',e=>{
+     if(e.propertyName==='opacity'&&e.target.matches('.scene')&&e.target.getAttribute('aria-hidden')==='true')e.target.style.visibility='hidden';
+   });
+   this.layers=[...root.querySelectorAll('.scene')].map(scene=>({scene,room:scene.querySelector('.room'),piece:scene.querySelector('.piece'),word:scene.querySelector('.word'),copy:scene.querySelector('.copy')}));
+   this.buttons=[...root.querySelectorAll('[data-go]:not(.back)')];
+   this.hint=find('.hint');
    let start=null;
    listen(this.stage,'pointerdown',e=>{if(!e.target.closest('button')&&e.isPrimary){start=[e.clientX,e.clientY];this.stage.setPointerCapture(e.pointerId)}});
    listen(this.stage,'pointercancel',()=>start=null);
@@ -133,9 +278,8 @@ class RivaneJewels extends HTMLElement{
    listen(this.motion,'change',()=>this.requestPaint());size();this.paint();
    const openSection=()=>{
      if(location.hash==='#collection'){this.all();return}
-     const slug=location.hash.slice(1);
-     const i=collection.findIndex(p=>p.slug===slug||(slug==='cufflinks'&&p.kind==='Cufflinks'));
-     if(i>=0)this.go(i);
+     const i=hashIndex();
+     if(i>=0){selectHero(i);window.scrollTo({top:0,behavior:'instant'})}
    };
    listen(window,'hashchange',openSection);
    if(location.hash){
@@ -144,8 +288,8 @@ class RivaneJewels extends HTMLElement{
    }
  }
  disconnectedCallback(){
-   if(this.dialog.open)document.documentElement.style.overflow=this.savedOverflow||'';
-   this.events.abort();this.resize.disconnect();cancelAnimationFrame(this.frame);cancelAnimationFrame(this.animation);
+   if(this.dialog?.open)document.documentElement.style.overflow=this.savedOverflow||'';
+   this.events.abort();this.resize?.disconnect();cancelAnimationFrame(this.frame);cancelAnimationFrame(this.animation);
  }
  requestPaint(){
    if(this.frame)return;
