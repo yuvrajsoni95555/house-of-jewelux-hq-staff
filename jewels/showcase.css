@@ -8,7 +8,7 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 button:hover .arrow{transform:translate(2px,-2px)}
 img{display:block;user-select:none;-webkit-user-drag:none}
 [hidden]{display:none!important}
-.track{position:relative;height:calc(662.5vh - var(--bar));height:calc(var(--track-size,662.5svh) - var(--bar))}
+.track{position:relative;height:calc(775vh - var(--bar));height:calc(var(--track-size,775svh) - var(--bar))}
 .stage{isolation:isolate;overflow:hidden;position:sticky;top:var(--bar);height:calc(var(--vh) - var(--bar));background:#1b1b19;color:#fff;touch-action:pan-y pinch-zoom;user-select:none}
 .scene,.room,.wash{position:absolute;inset:0}
 .scene{overflow:hidden;background:#211e1c;isolation:isolate}
@@ -135,8 +135,8 @@ dialog::backdrop{background:#090807b8}
  .canary .word{font-size:22vw}
  .lion .piece{width:79%;height:49%;top:34%}
  .canary .piece{width:91%;height:47%;top:34%;left:49%}
- .lion .room{object-position:76% center}
- .canary .room{object-position:89% center}
+ .lion .room{object-position:53% center}
+ .canary .room{object-position:53% center}
  .lion .wash,.canary .wash{background:linear-gradient(0deg,#020204aa,transparent 57%)}
  nav button{height:clamp(25px,4svh,32px)}
 }
@@ -169,4 +169,20 @@ dialog::backdrop{background:#090807b8}
  .radiant .copy{width:90%}
  .radiant .copy h2{font-size:clamp(25px,7.3vw,38px)}
  .radiant .desc{max-width:36ch}
+}
+
+.serpent{--w:55%;--h:62%}
+.serpent .piece{top:39%;filter:drop-shadow(1px 3px 3px #0007) drop-shadow(3px 12px 12px #0006)}
+.serpent .word{top:39%;font-size:min(14vw,26vh);color:#b1e0ef70;letter-spacing:-.06em}
+.serpent .room{object-position:80% center}
+@media(min-width:701px) and (max-width:1050px){
+ .serpent .piece{left:53%;width:57%;top:36%}
+ .serpent .copy{width:33%}
+}
+@media(max-width:700px){
+ .stage nav{display:none}
+ .lion .room,.canary .room{height:124%;top:-12%}
+ .serpent .room{object-position:51% center}
+ .serpent .piece{width:86%;height:46%;left:50%;top:35%}
+ .serpent .word{font-size:19vw;top:35%}
 }
