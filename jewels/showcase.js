@@ -131,7 +131,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=swipe-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=facet-2')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
