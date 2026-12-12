@@ -200,3 +200,20 @@ dialog::backdrop{background:#090807b8}
  .facet .piece{width:76%;height:42%;top:34%;left:50%}
  .facet .word{font-size:min(29vw,15svh);top:19%}
 }
+
+/* The left necklace continues beyond the top of the original photograph. */
+.duet .piece{top:calc(50% - 22px);left:54%;width:52%;height:100%;object-position:center top;filter:drop-shadow(-1px 2px 1px #170803a6) drop-shadow(-3px 7px 6px #19080099)}
+.duet .word{font-size:min(22vw,38vh);letter-spacing:-.06em;color:#ffe0c63d;top:40%}
+.duet .room{object-position:90% center}
+.thumb.duet img,.zoom.duet img{align-self:start;object-position:center top;max-height:none;height:100%;width:100%}
+.thumb.duet{grid-template-rows:minmax(0,1fr)}
+.zoom.duet img{top:0}
+@media(max-width:700px){
+ .duet .piece{top:calc(35% - 20px);width:87%;height:70%;left:54%}
+ .duet .word{font-size:32vw;top:29%}
+ .duet .room{object-position:50% center}
+ .duet .desc{max-width:36ch}
+}
+@media(max-width:700px) and (max-height:735px){
+ .duet .piece{height:62%;top:calc(31% - 20px)}
+}

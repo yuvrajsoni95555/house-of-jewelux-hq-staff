@@ -7,6 +7,7 @@ const number = i => String(i+1).padStart(2,'0');
 // Each scene has independent transparent artwork, background and copy.
 const collection = [
  ['08-radiant','RADIANT','Radiant Stud Earrings','Four polished prongs frame each radiant-cut stone. An open V-shaped setting reveals the facets from the side.','Earrings','Graphite'],
+ ['11-duet','DUET','Duet Necklaces','Blue and green stones follow one curve. Clear stones trace the other in a silver-toned lattice.','Necklaces','Espresso'],
  ['09-serpent','SERPENT','Serpent Bracelet','Curved rows of clear stones meet a tapered tip on a rose-toned beaded band.','Bracelet','Petrol Blue'],
  ['10-facet','FACET','Facet Signet Ring','A rectangular stone sits across a wide gold-toned band. Seven small round stones frame it on each side.','Ring','Deep Plum'],
  ['02-rose-weave','WEAVE','Rose Weave Bracelet','Rose-toned bars weave through three rows of open, stepped links.','Bracelet','Ivory'],
@@ -23,7 +24,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=facet-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=duet-1')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,7 +56,7 @@ class RivaneJewels extends HTMLElement{
     <section class="list" id="all" aria-labelledby="all-title">
      <p class="kicker">01 — ${total} &nbsp; / &nbsp; The full edit</p>
      <h2 class="list-title" id="all-title">The <i>collection.</i></h2>
-     <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
+     <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb ${p.slug}"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
      <button type="button" class="back" data-go="0">Back to the edit <span aria-hidden="true">↑</span></button>
     </section>
     <dialog aria-labelledby="product-title">
@@ -100,6 +101,7 @@ class RivaneJewels extends HTMLElement{
     if(b.dataset.surface){surface(b.dataset.surface);return}
     if(b.dataset.detail===undefined)return;
     this.index=Number(b.dataset.detail);const p=collection[this.index];
+    zoom.classList.toggle('duet',p.slug==='duet');
     find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
     find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
     const original=find('[data-surface=original]');if(original)original.hidden=!preview.refs[p.slug];
