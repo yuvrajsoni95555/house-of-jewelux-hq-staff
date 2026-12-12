@@ -131,7 +131,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=facet-2')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=lettering-1')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -160,8 +160,8 @@ class RivaneJewels extends HTMLElement{
      <div class="feature-room"></div><div class="feature-room feature-next"></div>
      <div class="feature-shade"></div>
      <div class="feature-layer">
+      <div class="feature-word" aria-hidden="true"></div>
       <div class="feature-visual">
-       <div class="feature-word" aria-hidden="true"></div>
        <img class="feature-art" alt="" draggable="false" fetchpriority="high">
       </div>
       <div class="feature-copy">
