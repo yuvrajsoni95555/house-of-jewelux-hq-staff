@@ -21,6 +21,7 @@
   const link = select('link');
   const section = root.closest('.hero--collection');
   let index = 0;
+  const pending = [];
   let changing = false;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -33,28 +34,38 @@
     return image;
   });
 
-  function show(next, direction = 1) {
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  async function step(direction) {
+    pending.push(direction);
     if (changing) return;
     changing = true;
-    index = (next + pieces.length) % pieces.length;
-    const piece = pieces[index];
-    section.style.setProperty('--slide-direction', direction);
-    section.classList.add('is-changing');
-    window.setTimeout(() => {
-      background.src = `assets/${piece.background}`;
-      product.src = `assets/${piece.product}`;
-      product.alt = piece.alt;
-      word.textContent = piece.word;
-      title.innerHTML = piece.title;
-      kicker.textContent = piece.kicker;
-      description.textContent = piece.description;
-      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(pieces.length).padStart(2, '0')}`;
-      link.href = `product.html?id=${encodeURIComponent(piece.id)}`;
-      window.requestAnimationFrame(() => {
+    try {
+      while (pending.length) {
+        const dir = pending.shift();
+        index = (index + dir + pieces.length) % pieces.length;
+        const piece = pieces[index];
+        if (!reducedMotion.matches) {
+          section.style.setProperty('--slide-direction', dir);
+          section.classList.add('is-changing');
+          await delay(120);
+        }
+        background.src = `assets/${piece.background}`;
+        product.src = `assets/${piece.product}`;
+        product.alt = piece.alt;
+        word.textContent = piece.word;
+        title.innerHTML = piece.title;
+        kicker.textContent = piece.kicker;
+        description.textContent = piece.description;
+        count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(pieces.length).padStart(2, '0')}`;
+        link.href = `product.html?id=${encodeURIComponent(piece.id)}`;
         section.classList.remove('is-changing');
-        changing = false;
-      });
-    }, reducedMotion.matches ? 0 : 180);
+        if (!reducedMotion.matches) await delay(pending.length ? 100 : 180);
+      }
+    } finally {
+      changing = false;
+      section.classList.remove('is-changing');
+    }
   }
 
   const scene = select('scene');
@@ -69,54 +80,11 @@
     cursor.style.setProperty('--cursor-y', `${event.clientY - bounds.top}px`);
   });
   scene.addEventListener('pointerleave', () => scene.classList.remove('has-custom-cursor'));
-  let gesture = null;
-
-  scene.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('a, button')) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    if (event.pointerType === 'mouse') {
-      scene.setPointerCapture(event.pointerId);
-      scene.classList.add('is-dragging');
-    }
-  });
-  scene.addEventListener('pointerup', event => {
-    if (!gesture || gesture.id !== event.pointerId) return;
-    const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    gesture = null;
-    scene.classList.remove('is-dragging');
-    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      const direction = dx < 0 ? 1 : -1;
-      show(index + direction, direction);
-    }
-  });
-  scene.addEventListener('pointercancel', () => {
-    gesture = null;
-    scene.classList.remove('is-dragging');
-  });
-  // Trackpad horizontal scrolling arrives as a series of wheel events. Treat
-  // each continuous gesture as one slide, including its momentum events.
-  let wheelDistance = 0;
-  let wheelHandled = false;
-  let wheelReset;
-  scene.addEventListener('wheel', event => {
-    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    event.preventDefault();
-    clearTimeout(wheelReset);
-    wheelReset = setTimeout(() => { wheelDistance = 0; wheelHandled = false; }, 400);
-    if (wheelHandled) return;
-    if (changing) { wheelHandled = true; return; }
-    wheelDistance += event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1);
-    if (Math.abs(wheelDistance) >= 45) {
-      wheelHandled = true;
-      const direction = wheelDistance > 0 ? 1 : -1;
-      show(index + direction, direction);
-    }
-  }, { passive: false });
+  window.RivaneGestures(scene, step);
   scene.addEventListener('keydown', event => {
-    if (event.target !== scene || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.target !== scene || event.ctrlKey || event.metaKey || event.altKey ||
+        !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    const direction = event.key === 'ArrowRight' ? 1 : -1;
-    show(index + direction, direction);
+    if (!event.repeat) step(event.key === 'ArrowRight' ? 1 : -1);
   });
 })();

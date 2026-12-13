@@ -75,3 +75,7 @@ body:has(.hero--collection) .site-header .wish-button b,body:has(.hero--collecti
   .hero--collection .campaign-product{top:6%;height:57%;width:100%;max-width:700px}
   .hero--collection .campaign-copy{top:64%}
 }
+/* Fade fully out before replacing the image, including on short consecutive drags. */
+.hero--collection.is-changing :is(.campaign-product,.campaign-word,.campaign-copy h1,.campaign-copy>p:not(.campaign-kicker)){
+  transition-duration:110ms;
+}

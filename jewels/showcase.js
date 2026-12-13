@@ -19,7 +19,7 @@ const collection = [
 });
 const N=collection.length, total=number(N-1);
 // One foreground ensures that two cutouts or display words can never overlap.
-function mountHero(hero, initial, listen, motion) {
+function mountHero(hero, initial, listen, motion, signal) {
  const get = selector => hero.querySelector(selector);
  const layer = get('.feature-layer'), art = get('.feature-art'), cursor = get('.drag-cursor');
  const label = get('.feature-label'), title = get('h2'), link = get('a');
@@ -124,64 +124,12 @@ function mountHero(hero, initial, listen, motion) {
    play();
  }
  const step = dir => show(wrap(target+dir),dir);
- let down;
- listen(hero,'pointerdown',e=>{
-   if(!e.isPrimary || e.button!==0 || e.target.closest('a,button')) return;
-   down={x:e.clientX,y:e.clientY,id:e.pointerId};
-   hero.setPointerCapture(e.pointerId);
-   if(e.pointerType==='mouse') hero.focus({preventScroll:true});
- });
- function clearDrag(e) {
-   if(down?.id===e.pointerId) down=null;
- }
- function drag(e) {
-   if(down?.id!==e.pointerId) return;
-   const x=e.clientX-down.x, y=e.clientY-down.y;
-   const threshold=e.pointerType==='mouse'?24:Math.min(36,hero.clientWidth*.09);
-   if(Math.abs(x)<threshold || Math.abs(x)<Math.abs(y)*1.2) return;
-   down=null;
-   step(x<0?1:-1);
- }
- listen(hero,'pointermove',drag);
- listen(hero,'pointerup',e=>{drag(e);clearDrag(e)});
- listen(hero,'lostpointercapture',clearDrag);
- listen(hero,'pointercancel',clearDrag);
- listen(window,'blur',()=>{down=null});
+ window.RivaneGestures(hero,step,signal);
  listen(hero,'keydown',e=>{
    if(hero.getBoundingClientRect().bottom<=hero.clientHeight*.35 || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
    e.preventDefault();
    if(!e.repeat) step(e.key==='ArrowRight'?1:-1);
  });
- // Ignore a decaying trackpad tail, but accept a fresh push before it stops.
- let last=-Infinity, distance=0, direction=0, fired=-Infinity, peak=0, trough=Infinity;
- listen(hero,'wheel',e=>{
-   if(e.ctrlKey || e.metaKey) return;
-   const dx=e.deltaX || (e.shiftKey ? e.deltaY : 0);
-   if(!dx || (!e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)*1.2)) return;
-   if(e.cancelable) e.preventDefault();
-   const pixels=Math.abs(dx)*(e.deltaMode===1?16:e.deltaMode===2?hero.clientWidth:1);
-   if(pixels<1) return;
-   const now=e.timeStamp, sign=Math.sign(dx), gap=now-last;
-   last=now;
-   if(direction) {
-     const reverse=sign!==direction && pixels>=3;
-     const renewed=trough<=peak*.55 && pixels>=Math.max(6,trough*1.8) && now-fired>=100;
-     if(gap<115 && !reverse && !renewed) {
-       if(pixels>peak) peak=trough=pixels;
-       else trough=Math.min(trough,pixels);
-       return;
-     }
-     direction=0;
-     distance=0;
-   }
-   if(gap>=115 || Math.sign(distance)!==sign) distance=0;
-   distance+=sign*pixels;
-   if(Math.abs(distance)<32) return;
-   direction=sign;
-   fired=now;
-   peak=trough=pixels;
-   step(sign);
- },{passive:false});
  const fine=matchMedia('(hover:hover) and (pointer:fine) and (min-width:701px)');
  const hideCursor=()=>hero.classList.remove('tracking');
  listen(hero,'pointermove',e=>{
@@ -319,7 +267,7 @@ class RivaneJewels extends HTMLElement{
      return;
    }
    const hashIndex=()=>collection.findIndex(p=>p.slug===location.hash.slice(1)||(location.hash==='#cufflinks'&&p.kind==='Cufflinks'));
-   const selectHero=mountHero(find('.feature'),Math.max(0,hashIndex()),listen,this.motion);
+   const selectHero=mountHero(find('.feature'),Math.max(0,hashIndex()),listen,this.motion,this.events.signal);
    this.track=find('.track');this.stage=find('.stage');
    listen(this.stage,'transitionend',e=>{
      if(e.propertyName==='opacity'&&e.target.matches('.scene')&&e.target.getAttribute('aria-hidden')==='true')e.target.style.visibility='hidden';
@@ -327,19 +275,16 @@ class RivaneJewels extends HTMLElement{
    this.layers=[...root.querySelectorAll('.scene')].map(scene=>({scene,room:scene.querySelector('.room'),piece:scene.querySelector('.piece'),word:scene.querySelector('.word'),copy:scene.querySelector('.copy')}));
    this.buttons=[...root.querySelectorAll('[data-go]:not(.back)')];
    this.hint=find('.hint');
-   let start=null;
-   listen(this.stage,'pointerdown',e=>{if(!e.target.closest('button')&&e.isPrimary){start=[e.clientX,e.clientY];this.stage.setPointerCapture(e.pointerId)}});
-   listen(this.stage,'pointercancel',()=>start=null);
-   listen(this.stage,'pointerup',e=>{
-     if(!start)return;
-     const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
-     if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.25)this.go(this.active+(dx<0?1:-1));
-   });
+   const stepStory=dir=>{
+     this.paint();
+     this.go((this.active+dir+N)%N,false,true);
+   };
+   window.RivaneGestures(this.stage,stepStory,this.events.signal);
    listen(window,'keydown',e=>{
     if(e.defaultPrevented||this.dialog.open||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
     const r=this.stage.getBoundingClientRect();
     if(r.top>innerHeight*.4||r.bottom<innerHeight*.6)return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.go(this.active+(e.key==='ArrowRight'?1:-1))}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)stepStory(e.key==='ArrowRight'?1:-1)}
    });
    this.header=document.querySelector('[data-rivane-header],.page-header');
    const size=()=>{this.bar=this.header?this.header.getBoundingClientRect().height:0;this.style.setProperty('--bar',this.bar+'px');this.requestPaint()};
@@ -366,7 +311,7 @@ class RivaneJewels extends HTMLElement{
    this.frame=requestAnimationFrame(()=>{this.frame=0;this.paint()});
  }
  all(){window.scrollTo({top:scrollY+this.find('.list').getBoundingClientRect().top-this.bar,behavior:this.motion.matches?'instant':'smooth'})}
- go(i,back=false){
+ go(i,back=false,instant=false){
    i=Math.max(0,Math.min(N-1,i));
    if(this.banner){
     if(back)window.scrollTo({top:0,behavior:'instant'});
@@ -374,7 +319,7 @@ class RivaneJewels extends HTMLElement{
    }
    const span=Math.max(1,this.track.getBoundingClientRect().height-this.stage.offsetHeight);
    const y=scrollY+this.track.getBoundingClientRect().top-this.bar+span*i/(N-1);
-   window.scrollTo({top:Math.max(0,y),behavior:this.motion.matches||Math.abs(this.active-i)>1?'instant':'smooth'});
+   window.scrollTo({top:Math.max(0,y),behavior:instant||this.motion.matches||Math.abs(this.active-i)>1?'instant':'smooth'});
  }
  mode(banner){
    const was=this.active;this.banner=banner;this.slide=was;

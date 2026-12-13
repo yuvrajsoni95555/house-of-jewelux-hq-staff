@@ -41,7 +41,7 @@ if(page==='product'){
   const step=d=>{const cur=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');showImage(views[(cur+d+views.length)%views.length]);};
   buttons.forEach(b=>b.addEventListener('click',()=>showImage(b.dataset.image)));
   document.querySelector('.gallery-controls').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
-  let startX=0;frame.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;},{passive:true});frame.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)step(dx<0?1:-1);},{passive:true});
+  window.RivaneGestures(frame,step);
   const guide=document.querySelector('#size-guide');document.querySelector('#guide-open').addEventListener('click',()=>guide.showModal());
   const zoom=document.querySelector('#zoom-dialog');document.querySelector('.gallery-zoom').addEventListener('click',()=>{const img=zoom.querySelector('img');img.src=gallery.src;img.alt=gallery.alt;zoom.showModal();});document.querySelector('#zoom-close').addEventListener('click',()=>zoom.close());
   let qty=1;const qtyOut=document.querySelector('#detail-qty');
