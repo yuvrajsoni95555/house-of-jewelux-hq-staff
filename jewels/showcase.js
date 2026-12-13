@@ -24,7 +24,7 @@ function mountHero(hero, initial, listen, motion) {
  const layer = get('.feature-layer'), art = get('.feature-art'), cursor = get('.drag-cursor');
  const label = get('.feature-label'), title = get('h2'), link = get('a');
  const room = get('.feature-room'), nextRoom = get('.feature-next');
- let current = initial, target = initial, moving = false, nextDirection = 1;
+ let current = initial, target = initial;
  function render(i) {
    const p = collection[i];
    layer.dataset.piece = p.slug;
@@ -45,71 +45,142 @@ function mountHero(hero, initial, listen, motion) {
  }
  backdrop(room,initial);
  render(initial);
- // The scroll edit preloads the same URLs. Wait for decoding before fading out.
- const ready = src => {
-   const img = new Image();
-   img.src = src;
-   return img.decode();
- };
+ // Warm the adjacent images while the current piece is on screen.
+ const decoded = new Map();
+ function prepare(i) {
+   if (!decoded.has(i)) {
+     const p = collection[i];
+     const images = [p.src,p.room].map(src=>{
+       const img = new Image();
+       img.src = src;
+       return img;
+     });
+     const ready = Promise.all(images.map(img=>img.decode())).then(()=>images,()=>{
+       decoded.delete(i);
+       return null;
+     });
+     decoded.set(i,ready);
+   }
+   return decoded.get(i);
+ }
+ const wrap = i => (i+N)%N;
+ function warm(i) {
+   const neighbours=[wrap(i-1),wrap(i+1)];
+   for(const key of decoded.keys()){
+     if(key!==i && !neighbours.includes(key) && !queue.some(item=>item.i===key)) decoded.delete(key);
+   }
+   neighbours.forEach(prepare);
+ }
+ const queue = [];
+ warm(initial);
  const fade = (element,frames,duration) => motion.matches ? Promise.resolve() :
    element.animate(frames,{duration,easing:'cubic-bezier(.25,.65,.3,1)',fill:'backwards'}).finished;
- async function show(i, direction) {
-   target = i;
-   nextDirection = direction;
-   if (moving || current === i) return;
-   moving = true;
+
+ // Keep distinct gestures in order, even if one arrives during the fade.
+ let moving = false;
+ async function play() {
+   if(moving) return;
+   moving=true;
    try {
-     const p = collection[i];
-     await Promise.all([ready(p.src),ready(p.room)]);
-     if (!hero.isConnected) return;
-     backdrop(nextRoom,i);
-     const background = fade(nextRoom,[{opacity:0},{opacity:1}],540).then(()=>{
-       backdrop(room,i);
-     });
-     await fade(layer,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX('+(-direction*24)+'px)'}],175);
-     render(i);
-     current = i;
-     if(!preview && location.protocol!=='file:') history.replaceState(history.state,'','#'+p.slug);
-     await Promise.all([background,fade(layer,[{opacity:0,transform:'translateX('+(direction*32)+'px)'},{opacity:1,transform:'translateX(0)'}],385)]);
-   } catch (error) {
-     get('.announcement').textContent = 'Unable to load this piece. Please try again.';
+     while(queue.length && hero.isConnected) {
+       const {i,dir}=queue.shift();
+       if(i===current) continue;
+       let timer;
+       try {
+         const ready=await Promise.race([prepare(i),new Promise(resolve=>{
+           timer=setTimeout(()=>resolve(null),3000);
+         })]);
+         clearTimeout(timer);
+         if(!hero.isConnected) return;
+         if(!ready) {
+           get('.announcement').textContent='Unable to load this piece. Please try again.';
+           continue;
+         }
+         const duration=queue.length ? 230 : 350;
+         backdrop(nextRoom,i);
+         const background=fade(nextRoom,[{opacity:0},{opacity:1}],duration).then(()=>backdrop(room,i));
+         await fade(layer,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX('+(-dir*18)+'px)'}],duration*.35);
+         render(i);
+         current=i;
+         warm(i);
+         const entry=fade(layer,[{opacity:0,transform:'translateX('+(dir*24)+'px)'},{opacity:1,transform:'translateX(0)'}],duration*.65);
+         if(!preview && location.protocol!=='file:') history.replaceState(history.state,'','#'+collection[i].slug);
+         await Promise.all([background,entry]);
+       } catch(error) {
+         clearTimeout(timer);
+         get('.announcement').textContent='Unable to show this piece. Please try again.';
+       }
+     }
    } finally {
-     moving = false;
-     if (hero.isConnected && target !== i) show(target,nextDirection);
-     else target = current;
+     moving=false;
+     target=current;
    }
  }
- const step = dir => show((target+dir+N)%N,dir);
+ function show(i,dir) {
+   if(i===target) return;
+   target=i;
+   prepare(i);
+   queue.push({i,dir});
+   play();
+ }
+ const step = dir => show(wrap(target+dir),dir);
  let down;
  listen(hero,'pointerdown',e=>{
    if(!e.isPrimary || e.button!==0 || e.target.closest('a,button')) return;
-   down = {x:e.clientX,y:e.clientY,id:e.pointerId};
+   down={x:e.clientX,y:e.clientY,id:e.pointerId};
    hero.setPointerCapture(e.pointerId);
    if(e.pointerType==='mouse') hero.focus({preventScroll:true});
  });
- listen(hero,'lostpointercapture',e=>{ if(down?.id===e.pointerId) down=null });
- listen(hero,'pointerup',e=>{
+ function clearDrag(e) {
+   if(down?.id===e.pointerId) down=null;
+ }
+ function drag(e) {
    if(down?.id!==e.pointerId) return;
    const x=e.clientX-down.x, y=e.clientY-down.y;
+   const threshold=e.pointerType==='mouse'?24:Math.min(36,hero.clientWidth*.09);
+   if(Math.abs(x)<threshold || Math.abs(x)<Math.abs(y)*1.2) return;
    down=null;
-   if(Math.abs(x)>Math.min(54,hero.clientWidth*.11) && Math.abs(x)>Math.abs(y)*1.25) step(x<0?1:-1);
- });
+   step(x<0?1:-1);
+ }
+ listen(hero,'pointermove',drag);
+ listen(hero,'pointerup',e=>{drag(e);clearDrag(e)});
+ listen(hero,'lostpointercapture',clearDrag);
+ listen(hero,'pointercancel',clearDrag);
+ listen(window,'blur',()=>{down=null});
  listen(hero,'keydown',e=>{
    if(hero.getBoundingClientRect().bottom<=hero.clientHeight*.35 || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
    e.preventDefault();
    if(!e.repeat) step(e.key==='ArrowRight'?1:-1);
  });
- // Latch the whole wheel burst, including small momentum events, until it goes quiet.
- let last=-Infinity, distance=0, latched=false;
+ // Ignore a decaying trackpad tail, but accept a fresh push before it stops.
+ let last=-Infinity, distance=0, direction=0, fired=-Infinity, peak=0, trough=Infinity;
  listen(hero,'wheel',e=>{
    if(e.ctrlKey || e.metaKey) return;
-   if(e.timeStamp-last>230){distance=0;latched=false}
-   last=e.timeStamp;
-   if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.2) return;
-   e.preventDefault();
-   if(latched) return;
-   distance+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?hero.clientWidth:1);
-   if(Math.abs(distance)>=42){latched=true;step(Math.sign(distance))}
+   const dx=e.deltaX || (e.shiftKey ? e.deltaY : 0);
+   if(!dx || (!e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)*1.2)) return;
+   if(e.cancelable) e.preventDefault();
+   const pixels=Math.abs(dx)*(e.deltaMode===1?16:e.deltaMode===2?hero.clientWidth:1);
+   if(pixels<1) return;
+   const now=e.timeStamp, sign=Math.sign(dx), gap=now-last;
+   last=now;
+   if(direction) {
+     const reverse=sign!==direction && pixels>=3;
+     const renewed=trough<=peak*.55 && pixels>=Math.max(6,trough*1.8) && now-fired>=100;
+     if(gap<115 && !reverse && !renewed) {
+       if(pixels>peak) peak=trough=pixels;
+       else trough=Math.min(trough,pixels);
+       return;
+     }
+     direction=0;
+     distance=0;
+   }
+   if(gap>=115 || Math.sign(distance)!==sign) distance=0;
+   distance+=sign*pixels;
+   if(Math.abs(distance)<32) return;
+   direction=sign;
+   fired=now;
+   peak=trough=pixels;
+   step(sign);
  },{passive:false});
  const fine=matchMedia('(hover:hover) and (pointer:fine) and (min-width:701px)');
  const hideCursor=()=>hero.classList.remove('tracking');
