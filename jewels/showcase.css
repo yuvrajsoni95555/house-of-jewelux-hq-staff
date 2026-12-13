@@ -20,9 +20,8 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .wash{background:linear-gradient(90deg,#07090945,transparent 55%,#13121311),linear-gradient(0deg,#0405038c,transparent 45%,#17171726)}
 .word{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:rgba(255,253,246,.57);font-size:min(15.4vw,29vh);font-weight:500;line-height:.88;letter-spacing:-.08em;padding-right:.07em;white-space:nowrap}
 .rose-weave .word{font-size:min(14.6vw,28vh)}
-.berry-spiral .word{font-size:min(14vw,27vh)}
 .piece{position:absolute;left:51%;top:45%;object-fit:contain;width:var(--w);height:var(--h);transform:translate(-50%,-50%);filter:drop-shadow(-6px 19px 14px #0004)}
-.rose-weave{--w:48%;--h:77%}.berry-spiral{--w:42%;--h:74%}
+.rose-weave{--w:48%;--h:77%}
 .copy{position:absolute;bottom:8.6%;left:var(--edge);width:min(24%,320px);z-index:2;text-shadow:0 1px 18px #0003}
 .micro,.discover,.kicker,.small,.back,.index-label,.tools button{font-size:10px;font-weight:600;letter-spacing:.145em;text-transform:uppercase;line-height:1.5}
 .count{position:absolute;left:var(--edge);top:8.3%}
@@ -93,7 +92,7 @@ dialog::backdrop{background:#090807b8}
 @media(max-width:700px){
  :host{--edge:6%}
  .piece{top:36%;left:50%;width:87%;height:49%}.rose-weave .piece{width:83%}
- .word,.rose-weave .word,.berry-spiral .word{font-size:22vw;top:33%}.rose-weave .word{font-size:20vw}
+ .word,.rose-weave .word{font-size:22vw;top:33%}.rose-weave .word{font-size:20vw}
  .count{top:5.3%}.room{object-position:71% center}
  .copy{width:82%;bottom:max(6%,26px)}.copy h2{font-size:clamp(26px,8vw,40px);margin:10px 0}.desc{font-size:13px;max-width:31ch}
  .side{display:none}.hint{bottom:5%;left:auto;right:var(--edge);transform:none;font-size:8px;letter-spacing:.09em;max-width:35%;white-space:normal;text-align:right}
@@ -248,7 +247,6 @@ dialog::backdrop{background:#090807b8}
 [data-piece="duet"] .feature-art{top:0;height:94%;object-position:center top;filter:drop-shadow(0 3px 4px #180b09aa)}
 [data-piece="facet"] .feature-art{width:50%;left:27%;height:53%;top:23.5%}
 [data-piece="rose-weave"] .feature-art{width:70%;left:17%}
-[data-piece="berry-spiral"] .feature-art{height:78%;top:11%}
 [data-piece="lion"] .feature-art{height:78%;top:18%}
 .feature-copy{position:absolute;left:6%;width:35%;top:53%;transform:translateY(-50%)}
 .feature-copy h2{
@@ -293,7 +291,6 @@ dialog::backdrop{background:#090807b8}
  .feature-shade{background:linear-gradient(0deg,#060509ce,#0605097d 33%,transparent 63%,#06050955)}
  .feature-art{left:5%;width:90%;top:15%;height:80%}
  [data-piece="duet"] .feature-art{left:9%;width:85%;height:100%}
- [data-piece="berry-spiral"] .feature-art{top:16%;height:80%}
  [data-piece="lion"] .feature-art{top:21%;height:80%}
  [data-piece="facet"] .feature-art{width:54%;left:23%;height:56%;top:27%}
  [data-piece="rose-weave"] .feature-art{left:11%;width:78%}

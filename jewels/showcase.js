@@ -11,7 +11,6 @@ const collection = [
  ['09-serpent','SERPENT','Serpent Bracelet','Curved rows of clear stones meet a tapered tip on a rose-toned beaded band.','Bracelet','Petrol Blue'],
  ['10-facet','FACET','Facet Signet Ring','A rectangular stone sits across a wide gold-toned band. Seven small round stones frame it on each side.','Ring','Deep Plum'],
  ['02-rose-weave','WEAVE','Rose Weave Bracelet','Rose-toned bars weave through three rows of open, stepped links.','Bracelet','Ivory'],
- ['04-berry-spiral','BERRY','Berry Shell Brooch','Curved gold-toned ribs frame alternating rows of pink and violet.','Brooch','Mulberry'],
  ['06-lion','LION','Lion Brooch','Ruby-red eyes, a pavé face and a sweeping gold-toned mane.','Brooch','Garnet'],
  ['07-canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
 ].map(([src,word,name,desc,kind,tone])=>{
@@ -131,7 +130,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=facet-scroll-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=edit-7a')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
