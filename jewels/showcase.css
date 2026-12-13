@@ -187,17 +187,17 @@ dialog::backdrop{background:#090807b8}
  .serpent .word{font-size:19vw;top:35%}
 }
 
-.facet{--w:44%;--h:66%}
+.facet{--w:31%;--h:46%}
 .facet .room{object-position:84% center}
-.facet .piece{top:42%;filter:drop-shadow(0 4px 4px #17031899) drop-shadow(-6px 16px 15px #10001266)}
+.facet .piece{top:42%;height:var(--h);filter:drop-shadow(0 4px 4px #17031899) drop-shadow(-6px 16px 15px #10001266)}
 .facet .word{font-size:min(24vw,43vh);letter-spacing:-.055em;color:#f5dafa60}
 @media(min-width:701px) and (max-width:1050px){
- .facet .piece{left:55%;width:48%;top:37%}
+ .facet .piece{left:55%;width:34%;top:37%}
  .facet .copy{width:31%}
 }
 @media(max-width:700px){
  .facet .room{object-position:51% center}
- .facet .piece{width:76%;height:42%;top:34%;left:50%}
+ .facet .piece{width:54%;height:30%;top:34%;left:50%}
  .facet .word{font-size:min(29vw,15svh);top:19%}
 }
 
