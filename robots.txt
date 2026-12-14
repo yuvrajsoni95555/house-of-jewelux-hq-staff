@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin.html
+
+Sitemap: https://yuvrajsoni95555.github.io/rivane-storefront/sitemap.xml

@@ -23,7 +23,8 @@ function save(){
 }
 /* Returns false when the line is already at the per-item limit. */
 function addItem(id,size,quantity=1){
- if(!findProduct(id)||!sizes.includes(size))return false;
+ const product=findProduct(id);
+ if(!product||!Number.isSafeInteger(product.price)||product.price<=0||!sizes.includes(size)||!Number.isSafeInteger(quantity)||quantity<1)return false;
  const line=cart.find(i=>i.id===id&&i.size===size);
  if(line){if(line.quantity>=MAX_QTY)return false;line.quantity=Math.min(MAX_QTY,line.quantity+quantity);}else cart.push({id,size,quantity:Math.min(MAX_QTY,quantity)});
  save();document.dispatchEvent(new CustomEvent('rivane:added',{detail:{id}}));return true;

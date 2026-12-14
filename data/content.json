@@ -68,13 +68,13 @@
   },
   {
    "id": "facet",
-   "name": "Facet Signet Ring",
+   "name": "Rose-Tone Link Ring",
    "kind": "Rings",
-   "color": "Gold tone",
+   "color": "Rose tone",
    "price": 0,
-   "description": "A rectangular stone sits across a wide gold-toned band. Seven small round stones frame it on each side.",
-   "image": "jewels/10-facet.webp",
-   "flat": "jewels/10-facet.webp",
+   "description": "A rose-toned linked design with rows of clear stones.",
+   "image": "jewels/10-facet-rose-link.webp",
+   "flat": "jewels/10-facet-rose-link.webp",
    "back": "jewels/10-facet-room.webp",
    "demo": false,
    "published": true

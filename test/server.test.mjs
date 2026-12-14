@@ -29,16 +29,30 @@ test('admin protects, validates and publishes site content',async t=>{
  assert.equal((await put({...content,posts:[...content.posts,{...content.posts[0]}]})).status,400,'duplicate slug refused');
  assert.equal((await put({...content,products:[{...content.products[0],image:'../server.mjs'}]})).status,400,'image outside assets refused');
 
+ const removeHero=structuredClone(content);removeHero.products=removeHero.products.filter(p=>p.id!=='radiant');
+ assert.equal((await put(removeHero)).status,400,'protected hero product cannot be removed');
+ const unpublishHero=structuredClone(content);unpublishHero.products.find(p=>p.id==='radiant').published=false;
+ assert.equal((await put(unpublishHero)).status,400,'protected hero product cannot be unpublished');
+ const invalidStock=structuredClone(content);invalidStock.products[0].stockQuantity=-1;
+ assert.equal((await put(invalidStock)).status,400,'negative inventory is rejected');
+ const duplicateSku=structuredClone(content);duplicateSku.products[0].sku='Same';duplicateSku.products[1].sku='same';
+ assert.equal((await put(duplicateSku)).status,400,'duplicate SKU is rejected');
+ const invalidClassification=structuredClone(content);invalidClassification.products[0].classification='precious';
+ assert.equal((await put(invalidClassification)).status,400,'unrecognised classification is rejected');
  const next=structuredClone(content);
+ next.products[0].sku='TEST-SKU';next.products[0].stockQuantity=0;next.products[0].metalType='Owner verified test value';
  next.settings.siteUrl='https://example.test';next.settings.email='hello@example.test';
  next.seo.pages.home.title='Test home title';
  next.posts.push({slug:'draft-post',title:'Draft',excerpt:'',author:'',date:'2026-12-01',tags:[],cover:'',body:'Hello',seoTitle:'',seoDescription:'',published:false});
  assert.equal((await put(next)).status,200);
  const site=await readFile(path.join(dir,'data','site.js'),'utf8');
+ assert.match(site,/TEST-SKU/);assert.match(site,/Owner verified test value/);
  assert.match(site,/hello@example\.test/);assert.doesNotMatch(site,/draft-post/,'drafts stay private');
  assert.match(await readFile(path.join(dir,'index.html'),'utf8'),/<title>Test home title<\/title>/);
  const sitemap=await readFile(path.join(dir,'sitemap.xml'),'utf8');
  assert.match(sitemap,/https:\/\/example\.test\/blog-post\.html\?slug=jewellery-care/);assert.doesNotMatch(sitemap,/draft-post/);
+ assert.match(sitemap,/https:\/\/example\.test\/jewellery\.html/);
+ assert.doesNotMatch(sitemap,/example\.test\/shop\.html/,'redirect-only page is not indexed');
 
  const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex').toString('base64');
  const up=await post('/api/admin/upload',{data:png},{Cookie:cookie});assert.equal(up.status,200);

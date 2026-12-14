@@ -2,7 +2,7 @@
 (()=>{
 const where=document.body.dataset.page,params=new URLSearchParams(location.search),e=escapeHtml;
 const price=p=>p.price>0?money(p.price):'Price on request';
-const art=p=>`<span class="art"${p.back?` style="--room:url('${e(new URL(p.back,location.href).href)}')"`:''}><img src="${e(p.image)}" alt="${e(p.name)}" loading="lazy" decoding="async"></span>`;
+const art=p=>`<span class="art" data-kind="${e(p.kind||'')}"${p.back?` style="--room:url('${e(new URL(p.back,location.href).href)}')"`:''}><img src="${e(p.image)}" alt="${e(p.name)}" loading="lazy" decoding="async"></span>`;
 const card=p=>`<article class="piece"><a href="product.html?id=${e(p.id)}">${art(p)}<h3>${e(p.name)}</h3><p>${e(p.kind||'Jewellery')} · ${e(p.color)}</p><p class="piece__price">${price(p)}</p></a></article>`;
 const kinds=[...new Set(products.map(p=>p.kind).filter(Boolean))];
 
@@ -17,7 +17,7 @@ if(where==='shop'||where==='jewellery'){
  const stock=products.filter(p=>!store||(p.color==='Silver tone')===(store==='silver'));
  const kinds=[...new Set(stock.map(p=>p.kind).filter(Boolean))];
  if(store){const name=store==='silver'?'Silver store':'Gold store';document.title=name+' | RIVANE';document.querySelector('#store-title').textContent=name;
-  document.querySelector(`.stores a[href$="${store}"]`).setAttribute('aria-current','page');}
+  document.querySelector(`.stores a[href$="${store}"]`)?.setAttribute('aria-current','page');}
  const search=document.querySelector('#page-search'),sort=document.querySelector('#page-sort'),tone=document.querySelector('#tone'),chips=document.querySelector('#kinds');
  let kind=kinds.includes(params.get('kind'))?params.get('kind'):'';
  tone.innerHTML=['',...new Set(stock.map(p=>p.color))].map(t=>`<option value="${e(t)}">${e(t||'All tones')}</option>`).join('');
@@ -43,10 +43,15 @@ if(where==='product'){
  const root=document.querySelector('#product-page'),p=findProduct(params.get('id'));
  if(!p){root.innerHTML='<h1 class="title">Piece not found.</h1><a href="jewellery.html#shop-collection">Back to the collection</a>';return;}
  document.title=`${p.name} | RIVANE`;document.querySelector('meta[name=description]').content=p.description;rememberViewed(p.id);
+ const canonicalUrl=new URL('product.html?id='+encodeURIComponent(p.id),location.href).href;
+ let canonical=document.querySelector('link[rel=canonical]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical);}canonical.href=canonicalUrl;
+ const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:p.name,description:p.description,image:new URL(p.image,location.href).href,url:canonicalUrl,brand:{'@type':'Brand',name:'RIVANE'}}).replace(/</g,'\\u003c');document.head.append(schema);
  const ring=p.kind==='Rings',sizeList=ring?sizes.slice(1):[sizes[0]];
+ const specifications=[['SKU',p.sku],['Classification',p.classification==='fine'?'Fine jewellery':p.classification==='fashion'?'Fashion jewellery':''],['Metal',p.metalType],['Metal purity',p.metalPurity],['Gemstones',p.gemstone],['Weight',p.weight],['Dimensions',p.dimensions],['Sizes',p.availableSizes],['Variants',p.variants],['Certification',p.certification]].filter(([,value])=>value);
+ const specs=specifications.length?`<dl>${specifications.map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`:'<p>Metal, plating and stone details are confirmed on enquiry.</p>';
  const call=telHref?`<a class="btn btn--dark" href="${telHref}">Call to enquire</a>`:'<a class="btn btn--dark" href="info.html?topic=contact">Enquire</a>';
  const buy=p.price>0?`<label${ring?'':' hidden'}>Ring size <select id="size">${ring?'<option value="">Select</option>':''}${sizeList.map(s=>`<option>${s}</option>`).join('')}</select></label><button class="btn btn--dark" type="button" id="add">Add to bag</button><p id="size-error" role="alert"></p>`:call;
- root.innerHTML=`<p class="crumbs"><a href="jewellery.html#shop-collection">Shop</a> / ${e(p.name)}</p><div class="detail">${art(p)}<div><p class="kicker">${e(p.kind||'Jewellery')} · ${e(p.color)}</p><h1 class="title">${e(p.name)}</h1><p class="detail__price">${price(p)}</p><p>${e(p.description)}</p>${buy}<button type="button" class="btn btn--line" id="wish"></button><details><summary>Materials and sizing</summary><p>Metal, plating and stone details are confirmed on enquiry. <a href="info.html?topic=size">Size guide</a></p></details><details><summary>Care</summary><p>Keep dry, avoid perfume and store separately. <a href="info.html?topic=care">Care guide</a></p></details><details><summary>Returns</summary><p>Unused pieces within 3 days of delivery. <a href="info.html?topic=returns">Full terms</a></p></details></div></div><h2>You may also like</h2><div class="grid">${products.filter(x=>x.id!==p.id).sort((a,b)=>(b.kind===p.kind)-(a.kind===p.kind)).slice(0,4).map(card).join('')}</div>`;
+ root.innerHTML=`<p class="crumbs"><a href="jewellery.html#shop-collection">Shop</a> / ${e(p.name)}</p><div class="detail">${art(p)}<div><p class="kicker">${e(p.kind||'Jewellery')} · ${e(p.color)}</p><h1 class="title">${e(p.name)}</h1><p class="detail__price">${price(p)}</p><p>${e(p.description)}</p>${buy}<button type="button" class="btn btn--line" id="wish"></button><details><summary>Materials and sizing</summary>${specs}<p><a href="info.html?topic=size">Size guide</a></p></details><details><summary>Care</summary><p>${p.careInstructions?e(p.careInstructions):'Care information for this piece is available on enquiry.'} <a href="info.html?topic=care">Care guide</a></p></details><details><summary>Returns</summary><p>Unused pieces within 3 days of delivery. <a href="info.html?topic=returns">Full terms</a></p></details></div></div><h2>You may also like</h2><div class="grid">${products.filter(x=>x.id!==p.id).sort((a,b)=>(b.kind===p.kind)-(a.kind===p.kind)).slice(0,4).map(card).join('')}</div>`;
  const wish=root.querySelector('#wish'),label=()=>{const on=wishlist.includes(p.id);wish.textContent=on?'♥ Saved':'♡ Save';wish.setAttribute('aria-pressed',on);};
  wish.addEventListener('click',()=>{toggleWishlist(p.id);label();});label();
  root.querySelector('#add')?.addEventListener('click',()=>{const size=root.querySelector('#size').value,out=root.querySelector('#size-error');

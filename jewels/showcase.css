@@ -1,4 +1,5 @@
 :host{display:block;--bar:0px;--edge:4.2%;--vh:100vh;font:14px/1.45 "DM Sans","Helvetica Neue",Arial,sans-serif;background:#f8f7f3;color:#171715}
+:host([hero-only]) .list,:host([hero-only]) .track,:host([hero-only]) slot{display:none!important}
 @supports (height:100dvh){:host{--vh:100dvh}}
 *{box-sizing:border-box}
 h1,h2,p,figure{margin:0}
