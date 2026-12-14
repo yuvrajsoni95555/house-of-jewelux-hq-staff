@@ -81,3 +81,6 @@ body .page-header nav a:is(:hover,[aria-current=page]){color:#c9c9c9}
 body .page-header .page-logo img{filter:brightness(0) invert(1)}
 body .page-header .shared-mobile-nav{background:#0e0e0e}
 body .store-footer__base a{background:#fff;color:#111}
+.stores{display:flex;justify-content:center;gap:4px;width:max-content;margin:16px auto;padding:5px;border:1px solid var(--rule);border-radius:40px;background:#fff}
+.stores a{min-width:110px;padding:12px 20px;border-radius:30px;color:#111;text-align:center;text-decoration:none;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.stores a[aria-current=page]{background:#0e0e0e;color:#fff}

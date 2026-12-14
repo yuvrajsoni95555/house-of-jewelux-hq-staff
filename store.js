@@ -12,13 +12,19 @@ if(where==='home'){
 }
 
 if(where==='shop'){
+ // Stores group by the visible tone, not by certified metal. Rose tone sits in the gold store.
+ const store=['silver','gold'].includes(params.get('store'))?params.get('store'):'';
+ const stock=products.filter(p=>!store||(p.color==='Silver tone')===(store==='silver'));
+ const kinds=[...new Set(stock.map(p=>p.kind).filter(Boolean))];
+ if(store){const name=store==='silver'?'Silver store':'Gold store';document.title=name+' | RIVANE';document.querySelector('#store-title').textContent=name;
+  document.querySelector(`.stores a[href$="${store}"]`).setAttribute('aria-current','page');}
  const search=document.querySelector('#page-search'),sort=document.querySelector('#page-sort'),tone=document.querySelector('#tone'),chips=document.querySelector('#kinds');
  let kind=kinds.includes(params.get('kind'))?params.get('kind'):'';
- tone.innerHTML=['',...new Set(products.map(p=>p.color))].map(t=>`<option value="${e(t)}">${e(t||'All tones')}</option>`).join('');
+ tone.innerHTML=['',...new Set(stock.map(p=>p.color))].map(t=>`<option value="${e(t)}">${e(t||'All tones')}</option>`).join('');
  search.value=params.get('q')||'';
  const render=()=>{
   const q=search.value.trim().toLowerCase();
-  const list=products.filter(p=>(!kind||p.kind===kind)&&(!tone.value||p.color===tone.value)&&`${p.name} ${p.kind} ${p.color}`.toLowerCase().includes(q));
+  const list=stock.filter(p=>(!kind||p.kind===kind)&&(!tone.value||p.color===tone.value)&&`${p.name} ${p.kind} ${p.color}`.toLowerCase().includes(q));
   if(sort.value==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
   // unpriced pieces sort last in both price orders
   if(sort.value==='low')list.sort((a,b)=>(a.price||Infinity)-(b.price||Infinity));
