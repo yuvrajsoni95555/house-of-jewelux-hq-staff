@@ -15,7 +15,7 @@ const collection = [
  ['07-canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
 ].map(([src,word,name,desc,kind,tone])=>{
  const slug=src.slice(3);
- return {slug,word,name,desc,kind,tone,link:'jewellery.html?piece='+slug,src:url(src+'.webp'),room:url(src+'-room.webp')};
+ return {slug,word,name,desc,kind,tone,link:'product.html?id='+(slug==='rose-weave'?'weave':slug),src:url(src+'.webp'),room:url(src+'-room.webp')};
 });
 const N=collection.length, total=number(N-1);
 // One foreground ensures that two cutouts or display words can never overlap.
@@ -167,7 +167,7 @@ class RivaneJewels extends HTMLElement{
       <div class="detail-copy">
        <p class="kicker"></p><h2 id="product-title"></h2><p class="body"></p>
        <div class="tools"><button type="button" data-surface="light">Ivory</button><button type="button" data-surface="dark">Black</button>${preview?'<button type="button" data-surface="original">Original photo</button>':''}</div>
-       <p class="foot">Select the image to zoom in.</p>
+       <p class="foot">Select the image to zoom in.</p><a class="product-link" href="#">View product details ↗</a>
        ${preview?'<p class="foot">AI-edited preview. Check the setting and link pattern against the original before listing.</p>':''}
       </div>
      </div>
@@ -200,6 +200,7 @@ class RivaneJewels extends HTMLElement{
      <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb ${p.slug}"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
      <button type="button" class="back">Back to top <span aria-hidden="true">↑</span></button>
     </section>
+    <slot name="shop"></slot>
     <div class="track" role="region" aria-label="The RIVANE jewellery edit">
       <div class="stage">
        ${collection.map((p,i)=>`<section class="scene ${p.slug}" aria-label="${p.name}, piece ${i+1} of ${N}" style="opacity:${i?0:1}" ${i?'inert aria-hidden="true"':''}>
@@ -234,7 +235,7 @@ class RivaneJewels extends HTMLElement{
     this.index=index;const p=collection[this.index];
     zoom.classList.toggle('duet',p.slug==='duet');
     find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
-    find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
+    find('#product-title').textContent=p.name;find('.body').textContent=p.desc;find('.product-link').href=p.link;
     const original=find('[data-surface=original]');if(original)original.hidden=!preview.refs[p.slug];
     surface('light');
    };

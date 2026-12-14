@@ -2,21 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Men's jewellery | RIVANE</title>
-  <meta name="description" content="Discover the men's jewellery edit at RIVANE.">
+  <title>Jewellery | RIVANE</title>
+  <meta name="description" content="Explore the RIVANE jewellery collection.">
   <link rel="icon" href="assets/RIVANE-transparent.webp" type="image/webp">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pages.css"><link rel="stylesheet" href="responsive.css"><link rel="stylesheet" href="footer.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="luxe.css"><link rel="stylesheet" href="brand-theme.css"><link rel="stylesheet" href="jewellery.css?v=radiant-1">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pages.css"><link rel="stylesheet" href="responsive.css"><link rel="stylesheet" href="footer.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="luxe.css"><link rel="stylesheet" href="brand-theme.css"><link rel="stylesheet" href="jewellery.css?v=radiant-1"><link rel="stylesheet" href="store.css?v=product-background-2">
   <link rel="preload" href="jewels/showcase.css?v=edit-7a" as="style">
   <style>body[data-page="jewellery"] .page-header{position:sticky;top:0;z-index:30;background:#fff}body[data-page="jewellery"]{overflow-x:clip}body[data-page="jewellery"] main{display:block;padding:0;overflow:visible}rivane-jewels{display:block;min-height:90vh}</style>
 </head>
 <body data-page="jewellery">
-  <header class="page-header"><a href="index.html" class="page-logo"><img src="assets/RIVANE-transparent.webp" alt="RIVANE home"></a><nav><a href="shop.html">Shop</a><a href="jewellery.html" aria-current="page">Jewellery</a><a href="about.html">Our story</a></nav><a href="cart.html">Bag <span data-count>0</span></a></header>
+  <header class="page-header"><a href="index.html" class="page-logo"><img src="assets/RIVANE-transparent.webp" alt="RIVANE home"></a><nav><a href="jewellery.html">Shop</a><a href="jewellery.html" aria-current="page">Jewellery</a><a href="about.html">Our story</a></nav><a href="cart.html">Bag <span data-count>0</span></a></header>
   <main>
     <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">The RIVANE jewellery collection</h1>
-    <rivane-jewels><noscript>Enable JavaScript to explore the jewellery collection.</noscript></rivane-jewels>
+    <rivane-jewels><div slot="shop" id="shop-collection"><nav class="stores" aria-label="Choose a store"><a href="jewellery.html?store=silver">Silver</a><a href="jewellery.html?store=gold">Gold</a></nav>
+<section class="band"><h2 class="title" id="store-title">Shop jewellery</h2>
+<div class="toolbar"><div class="chips" id="kinds" aria-label="Filter by category"></div><label>Search <input id="page-search" type="search"></label><label>Metal tone <select id="tone"></select></label><label>Sort <select id="page-sort"><option value="">Featured</option><option value="name">Name</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>
+<p id="result-count" role="status"></p><div class="grid" id="page-products"></div></section></div><noscript>Enable JavaScript to explore the jewellery collection.</noscript></rivane-jewels>
     <script src="gestures.js?v=swipe-1"></script>
-    <script src="jewels/showcase.js?v=swipe-1" defer></script>
+    <script src="jewels/showcase.js?v=shop-1" defer></script>
   </main>
-  <footer class="jewellery-footer"><a href="index.html">RIVANE</a><span>EVERYDAY. ELEVATED.</span><a href="shop.html">EXPLORE THE COLLECTION ↗</a></footer>
-  <script src="data/site.js"></script><script src="catalog.js"></script><script src="experience.js"></script><script src="header.js?v=radiant-1"></script>
+  <footer class="store-footer">
+ <svg class="store-footer__wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 0H1440V22C1360 36 1260 46 1190 41 1050 29 900 25 720 25 470 25 200 19 0 0Z"/></svg>
+ <div class="store-footer__brand"><a href="index.html"><img src="assets/RIVANE-transparent.webp" alt="RIVANE home"></a><p class="store-footer__tag">Everyday. Elevated.</p><p>Jewellery with a clear form, a considered setting and detail that rewards a closer look.</p><div class="store-footer__contact" data-site-contact></div><p><a href="info.html?topic=contact">Contact details</a></p></div>
+ <nav aria-label="Products"><h2>Products</h2><a href="jewellery.html?kind=Rings">Rings</a><a href="jewellery.html?kind=Necklaces">Necklaces</a><a href="jewellery.html?kind=Earrings">Earrings</a><a href="jewellery.html?kind=Bracelets">Bracelets</a><a href="jewellery.html?kind=Brooches">Brooches</a><a href="jewellery.html?kind=Cufflinks">Cufflinks</a><a href="jewellery.html">View all jewellery</a><a href="jewellery.html?store=silver">Silver store</a><a href="jewellery.html?store=gold">Gold store</a></nav>
+ <nav aria-label="Client care"><h2>Client care</h2><a href="info.html?topic=contact">Contact us</a><a href="info.html?topic=bespoke">Custom jewellery</a><a href="info.html?topic=size">Size guide</a><a href="info.html?topic=care">Jewellery care</a><a href="info.html?topic=faq">FAQs</a></nav>
+ <nav aria-label="Policies"><h2>Policies</h2><a href="info.html?topic=shipping">Shipping policy</a><a href="info.html?topic=returns">Returns &amp; refunds</a><a href="info.html?topic=cancellation">Cancellation policy</a><a href="info.html?topic=privacy">Privacy policy</a><a href="info.html?topic=terms">Terms &amp; conditions</a></nav>
+ <p class="store-footer__base"><span>© 2026 RIVANE. All rights reserved.</span><span>India / INR</span><a href="#" aria-label="Back to top">↑</a></p>
+</footer>
+  <script src="data/site.js"></script><script src="catalog.js"></script><script src="experience.js"></script><script src="header.js?v=jewellery-shop-1"></script><script src="store.js?v=jewellery-shop-1"></script>
 </body></html>

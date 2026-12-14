@@ -14,5 +14,5 @@ const topics={
 };
 const topic=new URLSearchParams(location.search).get('topic'),data=topics[topic],content=document.querySelector('#info-content');
 const nav=Object.entries(topics).map(([k,t])=>`<a href="info.html?topic=${k}"${k===topic?' aria-current="page"':''}>${t.title}</a>`).join('');
-if(data){document.title=data.title+' | RIVANE';content.innerHTML=`<nav class="info-nav" aria-label="Customer information">${nav}</nav><h1>${data.title}</h1>${data.html}<a class="text-link" href="shop.html">Explore the collection ↗</a>`;}
+if(data){document.title=data.title+' | RIVANE';content.innerHTML=`<nav class="info-nav" aria-label="Customer information">${nav}</nav><h1>${data.title}</h1>${data.html}<a class="text-link" href="jewellery.html">Explore the collection ↗</a>`;}
 else content.innerHTML=`<h1>Information unavailable.</h1><nav class="info-nav" aria-label="Customer information">${nav}</nav><a href="index.html">Return home ↗</a>`;
