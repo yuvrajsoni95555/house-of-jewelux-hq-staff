@@ -4,10 +4,10 @@ const site=window.RIVANE||{};
 const products=Array.isArray(site.products)?site.products:[];
 const posts=Array.isArray(site.posts)?site.posts:[];
 const settings=site.settings||{};
-const sizes=['L','XL','XXL'],MAX_QTY=10;
+const sizes=['One size','6','8','10','12','14','16','18','20','22'],MAX_QTY=10;
 const findProduct=id=>products.find(p=>p.id===id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
-const productKind=p=>p.demo?'Demo product':'Polo';
+const productKind=p=>p.demo?'Demo product':p.kind||'Jewellery';
 function readList(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch{return [];}}
 function writeList(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const validLine=i=>i&&findProduct(i.id)&&sizes.includes(i.size)&&Number.isSafeInteger(i.quantity)&&i.quantity>0;

@@ -11,7 +11,7 @@ if(header){
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  const content=dialog.querySelector('.shared-dialog-content');
  header.querySelector('#shared-search-open').addEventListener('click',()=>{
-  content.innerHTML='<h2>Search the collection</h2><label for="shared-search">Product name or colour</label><input id="shared-search" type="search" autocomplete="off" placeholder="Try “black” or “polo”"><div class="shared-results" aria-live="polite"></div>';
+  content.innerHTML='<h2>Search the collection</h2><label for="shared-search">Piece name or metal tone</label><input id="shared-search" type="search" autocomplete="off" placeholder="Try “gold” or “ring”"><div class="shared-results" aria-live="polite"></div>';
   const input=content.querySelector('input'),results=content.querySelector('.shared-results');
   input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();const hits=products.filter(p=>(p.name+' '+p.color).toLowerCase().includes(q));results.innerHTML=!q?'':hits.length?hits.map(p=>`<a href="product.html?id=${p.id}">${p.name} <span>${p.color} · ${money(p.price)}</span></a>`).join('')+`<a href="shop.html?q=${encodeURIComponent(q)}">See all results ↗</a>`:'<p>No results found.</p>';});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim())location.href=`shop.html?q=${encodeURIComponent(input.value.trim())}`;});

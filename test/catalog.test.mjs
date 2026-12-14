@@ -11,20 +11,20 @@ const load=stored=>{
 };
 
 test('corrupt or stale storage is dropped instead of crashing',()=>{
- const {api}=load({'rivane-cart':'{not json','rivane-wishlist':'["rvn-001","gone","rvn-001"]'});
- assert.equal(api.cart.length,0);assert.deepEqual([...api.wishlist],['rvn-001']);
- const second=load({'rivane-cart':JSON.stringify([{id:'gone',size:'L',quantity:1},{id:'rvn-002',size:'S',quantity:1},{id:'rvn-002',size:'XL',quantity:99}])});
+ const {api}=load({'rivane-cart':'{not json','rivane-wishlist':'["radiant","gone","radiant"]'});
+ assert.equal(api.cart.length,0);assert.deepEqual([...api.wishlist],['radiant']);
+ const second=load({'rivane-cart':JSON.stringify([{id:'gone',size:'One size',quantity:1},{id:'duet',size:'S',quantity:1},{id:'duet',size:'8',quantity:99}])});
  assert.equal(second.api.cart.length,1);assert.equal(second.api.cart[0].quantity,10);
 });
 
 test('bag adds, caps, adjusts and totals',()=>{
  const {api,store}=load({});
- assert.equal(api.addItem('rvn-001','L',2),true);
- assert.equal(api.addItem('rvn-001','M'),false);
- assert.equal(api.addItem('rvn-001','L',20),true);
- assert.equal(api.cartCount(),10);assert.equal(api.addItem('rvn-001','L'),false);
- api.changeQuantity('rvn-001','L',-9);assert.equal(api.subtotal(),749);
- api.changeQuantity('rvn-001','L','remove');assert.equal(api.cartCount(),0);
- assert.equal(api.toggleWishlist('rvn-003'),true);assert.equal(api.toggleWishlist('rvn-003'),false);
+ assert.equal(api.addItem('radiant','One size',2),true);
+ assert.equal(api.addItem('radiant','XXL'),false);
+ assert.equal(api.addItem('radiant','One size',20),true);
+ assert.equal(api.cartCount(),10);assert.equal(api.addItem('radiant','One size'),false);
+ api.changeQuantity('radiant','One size',-9);assert.equal(api.subtotal(),0);
+ api.changeQuantity('radiant','One size','remove');assert.equal(api.cartCount(),0);
+ assert.equal(api.toggleWishlist('facet'),true);assert.equal(api.toggleWishlist('facet'),false);
  assert.equal(store.get('rivane-cart'),'[]');
 });

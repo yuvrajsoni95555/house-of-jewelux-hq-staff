@@ -23,7 +23,7 @@ function renderPostBody(src){
  }
  flushPara();flushList();return out.join('');
 }
-const postCard=p=>`<article class="post-card"><a href="blog-post.html?slug=${p.slug}"><div class="post-cover"><img src="${p.cover||'assets/look-04.webp'}" alt="" loading="lazy" decoding="async"></div><p class="post-meta">${formatDate(p.date)} · ${readingTime(p)} min read${p.tags[0]?` · ${p.tags[0]}`:''}</p><h3>${p.title}</h3><p class="post-excerpt">${p.excerpt}</p><span class="text-link">Read the story ↗</span></a></article>`;
+const postCard=p=>`<article class="post-card"><a href="blog-post.html?slug=${p.slug}"><div class="post-cover"><img src="${p.cover||'jewels/08-radiant-room.webp'}" alt="" loading="lazy" decoding="async"></div><p class="post-meta">${formatDate(p.date)} · ${readingTime(p)} min read${p.tags[0]?` · ${p.tags[0]}`:''}</p><h3>${p.title}</h3><p class="post-excerpt">${p.excerpt}</p><span class="text-link">Read the story ↗</span></a></article>`;
 
 (()=>{
  if(typeof document==='undefined')return;

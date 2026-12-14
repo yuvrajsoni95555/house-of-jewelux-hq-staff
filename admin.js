@@ -44,7 +44,7 @@ function list(items,cols,emptyText){
  return `<div class="rows">${items.map(cols).join('')}</div>`;
 }
 function productsView(){
- if(editing!==null)return productForm(editing==='new'?{id:'',name:'',color:'',price:0,description:'',image:'',flat:'',back:'',demo:false,published:false}:content.products.find(p=>p.id===editing));
+ if(editing!==null)return productForm(editing==='new'?{id:'',name:'',kind:'',color:'',price:0,description:'',image:'',flat:'',back:'',demo:false,published:false}:content.products.find(p=>p.id===editing));
  return `<header class="view-head"><div><p class="kicker">CATALOGUE</p><h1>Products</h1></div><button type="button" data-new="product">+ New product</button></header>
  ${list(content.products,p=>`<button type="button" class="row" data-edit="${p.id}"><img src="${esc(p.image)}" alt=""><span><strong>${esc(p.name)}</strong><small>${esc(p.color)} · ${esc(p.id)}</small></span><span>${money(p.price)}</span><span class="badge ${p.published?'on':''}">${p.published?'Live':'Hidden'}</span></button>`,'No products yet.')}`;
 }
@@ -53,9 +53,9 @@ function productForm(p){
  return `<header class="view-head"><div><p class="kicker"><button type="button" class="link" data-back>← Products</button></p><h1>${isNew?'New product':esc(p.name)}</h1></div>${isNew?'':`<button type="button" class="danger" data-delete="product">Delete</button>`}</header>
  <form class="editor" data-form="product"><p class="form-error" role="alert"></p>
  <div class="grid2">${field('Product name','name',p.name,{max:80,attrs:'required'})}${field('Product ID (used in the link)','id',p.id,{max:40,attrs:`required pattern="[a-z0-9-]+" ${isNew?'':'readonly'}`,help:isNew?'Lowercase letters, numbers and hyphens, e.g. rvn-006. Cannot be changed later.':'Fixed so existing links and bags keep working.'})}
- ${field('Colour','color',p.color,{max:30,attrs:'required'})}${field('Price (₹)','price',p.price,{type:'number',attrs:'required min="0" step="1"'})}</div>
+ ${field('Category','kind',p.kind,{max:30})}${field('Metal tone','color',p.color,{max:30,attrs:'required'})}${field('Price (₹, 0 = on request)','price',p.price,{type:'number',attrs:'required min="0" step="1"'})}</div>
  ${area('Description','description',p.description,{max:600,rows:3})}
- <div class="grid3">${imagePicker('Main image (on model)','image',p.image)}${imagePicker('Front image','flat',p.flat)}${imagePicker('Back image','back',p.back,{optional:true})}</div>
+ <div class="grid3">${imagePicker('Main image','image',p.image)}${imagePicker('Bag thumbnail','flat',p.flat)}${imagePicker('Background scene','back',p.back,{optional:true})}</div>
  <div class="checks">${check('Published (visible in the shop)','published',p.published)}${check('Mark as demo product','demo',p.demo)}</div>
  <div class="actions"><button data-save>Save product</button><button type="button" class="ghost" data-back>Cancel</button></div></form>`;
 }
@@ -147,7 +147,7 @@ view.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),on=n=>f.elements[n].checked,next=clone();
  const kind=f.dataset.form;let ok=false;
  if(kind==='product'){
-  const p={id:v('id'),name:v('name'),color:v('color'),price:Number(v('price')),description:v('description'),image:v('image'),flat:v('flat'),back:v('back'),demo:on('demo'),published:on('published')};
+  const p={id:v('id'),name:v('name'),kind:v('kind'),color:v('color'),price:Number(v('price')),description:v('description'),image:v('image'),flat:v('flat'),back:v('back'),demo:on('demo'),published:on('published')};
   if(editing==='new'&&next.products.some(x=>x.id===p.id))return showError('That product ID is already used.');
   const i=next.products.findIndex(x=>x.id===editing);i<0?next.products.push(p):next.products[i]=p;
   ok=await saveContent(next,'Product saved');if(ok)editing=p.id;

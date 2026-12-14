@@ -16,7 +16,7 @@ const store={
  saveContent:c=>writeAtomic(contentFile,JSON.stringify(c,null,1)+'\n'),
  imageExists:p=>access(path.join(root,p.replace(/^media\//,'assets/'))).then(()=>true,()=>false),
  saveImage:async(name,bytes)=>{await writeFile(path.join(root,'assets',name),bytes);return 'assets/'+name;},
- listImages:async()=>(await readdir(path.join(root,'assets'))).filter(f=>/\.(webp|png|jpe?g)$/i.test(f)).map(f=>'assets/'+f),
+ listImages:async()=>(await readdir(path.join(root,'assets'))).filter(f=>/\.(webp|png|jpe?g)$/i.test(f)).map(f=>'assets/'+f).concat((await readdir(path.join(root,'jewels'))).filter(f=>/\.webp$/.test(f)).map(f=>'jewels/'+f)),
  readMedia:name=>readFile(path.join(root,'assets',name)).catch(()=>null),
  afterSave:async c=>{await publish(c);await appendFile(path.join(root,'data','audit.log'),`${new Date().toISOString()} Saved content\n`).catch(()=>{});},
 };
@@ -46,7 +46,7 @@ if(process.argv.includes('--publish')){await publish(await validateContent(store
 if((process.env.RIVANE_ADMIN_PASSWORD||'').length<16)throw new Error('Set RIVANE_ADMIN_PASSWORD to a unique password of at least 16 characters.');
 const handle=createAdmin({store,password:process.env.RIVANE_ADMIN_PASSWORD,origin});
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.otf':'font/otf','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8'};
-const publicFile=name=>/^[a-z0-9-]+\.(html|js|css)$/.test(name)||/^assets\/[A-Za-z0-9_.-]+$/.test(name)||name==='data/site.js'||name==='sitemap.xml'||name==='robots.txt';
+const publicFile=name=>/^[a-z0-9-]+\.(html|js|css)$/.test(name)||/^assets\/[A-Za-z0-9_.-]+$/.test(name)||/^jewels\/[a-z0-9-]+\.(webp|js|css)$/.test(name)||name==='data/site.js'||name==='sitemap.xml'||name==='robots.txt';
 http.createServer(async(req,res)=>{
  const url=new URL(req.url,origin);
  if(url.pathname.startsWith('/api/'))return handle(req,res,url.pathname.slice(5));

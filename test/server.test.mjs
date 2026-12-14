@@ -38,7 +38,7 @@ test('admin protects, validates and publishes site content',async t=>{
  assert.match(site,/hello@example\.test/);assert.doesNotMatch(site,/draft-post/,'drafts stay private');
  assert.match(await readFile(path.join(dir,'index.html'),'utf8'),/<title>Test home title<\/title>/);
  const sitemap=await readFile(path.join(dir,'sitemap.xml'),'utf8');
- assert.match(sitemap,/https:\/\/example\.test\/blog-post\.html\?slug=how-to-style/);assert.doesNotMatch(sitemap,/draft-post/);
+ assert.match(sitemap,/https:\/\/example\.test\/blog-post\.html\?slug=jewellery-care/);assert.doesNotMatch(sitemap,/draft-post/);
 
  const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex').toString('base64');
  const up=await post('/api/admin/upload',{data:png},{Cookie:cookie});assert.equal(up.status,200);

@@ -8,7 +8,7 @@ const read=async pathname=>{const r=await get(pathname,{access:'private',useCach
 const store={
  loadContent:async()=>{const b=await read('content.json');if(!b)throw new Error('content.json is missing from Blob storage');return JSON.parse(b.toString('utf8'));},
  saveContent:c=>put('content.json',JSON.stringify(c),{access:'private',allowOverwrite:true,contentType:'application/json'}),
- imageExists:async p=>p.startsWith('assets/')?STATIC_IMAGES.includes(p):!!(await list({prefix:p,limit:1})).blobs.find(b=>b.pathname===p),
+ imageExists:async p=>!p.startsWith('media/')?STATIC_IMAGES.includes(p):!!(await list({prefix:p,limit:1})).blobs.find(b=>b.pathname===p),
  saveImage:async(name,bytes)=>{await put('media/'+name,bytes,{access:'private'});return 'media/'+name;},
  listImages:async()=>{const {blobs}=await list({prefix:'media/'});return [...STATIC_IMAGES,...blobs.map(b=>b.pathname)];},
  readMedia:name=>read('media/'+name),

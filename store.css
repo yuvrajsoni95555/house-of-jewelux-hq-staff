@@ -1,0 +1,83 @@
+/* Jewellery storefront. Not loaded by jewellery.html. */
+:root{--night:#141312;--ivory:#f6f3ee;--rule:#ddd6cb}
+body{background:#fff;color:#111;overflow-x:clip}
+body main{display:block;padding:0;max-width:none;overflow:visible}
+body .page-header{position:sticky;top:0;z-index:30;background:#fff}
+.band{padding:clamp(48px,7vw,104px) clamp(16px,5vw,80px)}
+.band--dark{background:var(--night);color:#f2eee7}
+.band__head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:32px}
+.band__head a{color:inherit}
+.band h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:0 0 8px}
+.title{font-size:clamp(36px,5.5vw,72px);line-height:1;letter-spacing:-.035em;margin:0 0 24px}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.btn{display:inline-block;margin:8px 8px 0 0;padding:15px 28px;border:1px solid #fff;background:#fff;color:#111;font:600 11px/1 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn--ghost{background:transparent;color:#fff}
+.btn--dark{background:#111;border-color:#111;color:#fff}
+.btn--line{background:transparent;border-color:#111}
+.jhero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px;min-height:min(84vh,780px);padding:clamp(32px,6vw,96px);background:#0b0a0a var(--room) center/cover;color:#fff}
+.jhero h1{font-size:clamp(48px,8vw,116px);line-height:.92;letter-spacing:-.045em;margin:12px 0 24px}
+.jhero__piece{width:100%;max-height:62vh;object-fit:contain;filter:drop-shadow(0 34px 34px #000a)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 16px}
+.piece a,.cats a{display:block;color:inherit;text-decoration:none}
+.art{display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;background:#191817 var(--room,none) center/cover}
+.art img{width:82%;height:82%;min-height:0;object-fit:contain;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+a:hover .art img{transform:scale(1.06)}
+.piece h3{font-size:15px;margin:14px 0 4px}
+.piece p{margin:0;font-size:12px;color:#6b665e}
+.piece .piece__price{color:#111;margin-top:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cats a>span:last-child{display:block;margin-top:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.split{display:grid;grid-template-columns:1fr 1fr;background:var(--ivory)}
+.split--reverse .split__art{order:2}
+.split__art{display:grid;place-items:center;min-height:520px;padding:8%;background:#141312 var(--room) center/cover}
+.split__art img{width:100%;max-height:420px;object-fit:contain}
+.split__copy{align-self:center;padding:clamp(32px,7vw,110px)}
+.assure{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.assure a{display:flex;flex-direction:column;gap:6px;padding:32px 20px;text-align:center;color:inherit;text-decoration:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-block:1px solid var(--rule);padding:16px 0;margin-bottom:16px}
+.toolbar input,.toolbar select,.detail select{min-height:44px;padding:8px 12px;border:1px solid var(--rule);background:#fff;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:8px 16px;border:1px solid var(--rule);background:#fff;color:#111;cursor:pointer}
+.chips button[aria-pressed=true],.chips button.active{background:#111;color:#fff}
+.detail{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:start;margin-bottom:80px}
+.detail__price{font-size:20px}
+.detail label{display:block;margin:16px 0 8px}
+.detail label[hidden]{display:none}
+.detail details{border-top:1px solid var(--rule);padding:14px 0}
+.detail details:first-of-type{margin-top:32px}
+.crumbs{font-size:12px}
+.prose{max-width:860px;margin-inline:auto;line-height:1.75}
+.size-table{border-collapse:collapse;width:100%}
+.size-table :is(th,td){border-bottom:1px solid var(--rule);padding:8px;text-align:left}
+.store-footer{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;align-content:start;column-gap:clamp(24px,3.5vw,50px);row-gap:40px;position:relative;padding:128px clamp(20px,3.6vw,56px) 32px;background:#0e0e0e;color:#d6d6d6;font-family:'DM Sans',Arial,sans-serif}
+.store-footer__wave{position:absolute;top:-1px;left:0;width:100%;height:46px}
+.store-footer a{color:inherit;text-decoration:none}
+.store-footer a:hover{color:#fff}
+.store-footer h2{margin:0 0 20px;padding-bottom:20px;border-bottom:1px solid #2c2c2c;color:#fff;font:600 17px 'DM Sans',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.store-footer nav{display:flex;flex-direction:column;align-items:stretch;gap:20px;font-size:15px}
+.store-footer nav h2{margin-bottom:8px}
+.store-footer__brand{font-size:15px;line-height:1.8}
+.store-footer__brand img{display:block;width:170px;height:auto;filter:brightness(0) invert(1)}
+.store-footer__tag{color:#bfbfbf;font:600 13px 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.store-footer__contact{border-top:1px solid #ffffff1a;padding-top:20px;margin-top:28px}
+.store-footer__contact a,.store-footer__brand p:last-child a{color:#bfbfbf;text-decoration:underline}
+.store-footer__base{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #ffffff1a;padding-top:28px;margin:24px 0 0;font-size:14px}
+.store-footer__base a{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#111111;color:#fff;font-size:20px}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+ body .jhero,body .split,body .detail{grid-template-columns:1fr}
+ .jhero__piece{order:-1;max-height:36vh}
+ .split--reverse .split__art{order:0}
+ .split__art{min-height:340px}
+ .assure{grid-template-columns:1fr 1fr}
+ .store-footer{grid-template-columns:1fr 1fr}
+ .store-footer__brand{grid-column:1/-1}
+}
+
+/* Navigation bar matches the jewellery edit's graphite, like the footer. */
+body .page-header{background:#0e0e0e!important;color:#f2f2f2;border-bottom:1px solid #2c2c2c}
+body .page-header :is(a,button){color:#f2f2f2}
+body .page-header nav a:is(:hover,[aria-current=page]){color:#c9c9c9}
+body .page-header .page-logo img{filter:brightness(0) invert(1)}
+body .page-header .shared-mobile-nav{background:#0e0e0e}
+body .store-footer__base a{background:#fff;color:#111}
