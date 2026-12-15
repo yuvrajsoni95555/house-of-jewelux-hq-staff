@@ -149,7 +149,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=home-hero-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=edit-story-1')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -311,7 +311,7 @@ class RivaneJewels extends HTMLElement{
    if(this.frame)return;
    this.frame=requestAnimationFrame(()=>{this.frame=0;this.paint()});
  }
- all(){window.scrollTo({top:scrollY+this.find('.list').getBoundingClientRect().top-this.bar,behavior:this.motion.matches?'instant':'smooth'})}
+ all(){if(this.hasAttribute('story-only')){location.href='jewellery.html#collection';return}window.scrollTo({top:scrollY+this.find('.list').getBoundingClientRect().top-this.bar,behavior:this.motion.matches?'instant':'smooth'})}
  go(i,back=false,instant=false){
    i=Math.max(0,Math.min(N-1,i));
    if(this.banner){

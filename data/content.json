@@ -17,8 +17,8 @@
     "description": "Browse the RIVANE jewellery collection by category and metal tone."
    },
    "about": {
-    "title": "Our story | RIVANE",
-    "description": "The RIVANE approach to jewellery: considered form, clear detail, honest description."
+    "title": "The RIVANE Edit | RIVANE",
+    "description": "Explore the RIVANE Edit: jewellery, considered details and pieces for every day."
    },
    "blog": {
     "title": "The Journal: jewellery styling and care | RIVANE",
@@ -115,6 +115,19 @@
    "image": "jewels/07-canary.webp",
    "flat": "jewels/07-canary.webp",
    "back": "jewels/07-canary-room.webp",
+   "demo": false,
+   "published": true
+  },
+  {
+   "id": "lion-pendant",
+   "name": "Lion Pendant",
+   "kind": "Pendants",
+   "color": "Rose tone",
+   "price": 0,
+   "description": "A rose-toned lion pendant with red eyes and clear stones.",
+   "image": "jewels/lion-pendant.webp",
+   "flat": "jewels/lion-pendant.webp",
+   "back": "",
    "demo": false,
    "published": true
   }
