@@ -105,7 +105,7 @@ function mountHero(hero, initial, listen, motion, signal) {
          current=i;
          warm(i);
          const entry=fade(layer,[{opacity:0,transform:'translateX('+(dir*42)+'px) scale(1.04)'},{opacity:1,transform:'translateX(0) scale(1)'}],duration*.65);
-         if(!preview && location.protocol!=='file:') history.replaceState(history.state,'','#'+collection[i].slug);
+         if(!preview && !hero.getRootNode().host?.hasAttribute('hero-only') && location.protocol!=='file:') history.replaceState(history.state,'','#'+collection[i].slug);
          await Promise.all([background,entry]);
        } catch(error) {
          clearTimeout(timer);
@@ -129,7 +129,7 @@ function mountHero(hero, initial, listen, motion, signal) {
  if(hero.getRootNode().host?.hasAttribute('hero-only')) {
    const timer=setInterval(()=>{
      const rect=hero.getBoundingClientRect();
-     if(!motion.matches && !document.hidden && !hero.matches(':hover') && !hero.matches(':focus-within') && rect.bottom>0 && rect.top<innerHeight && !moving) step(1);
+     if(!motion.matches && !document.hidden && !hero.matches(':focus-within') && rect.bottom>0 && rect.top<innerHeight && !moving) step(1);
    },3000);
    signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
  }
@@ -277,7 +277,7 @@ class RivaneJewels extends HTMLElement{
      return;
    }
    const hashIndex=()=>collection.findIndex(p=>p.slug===location.hash.slice(1)||(location.hash==='#cufflinks'&&p.kind==='Cufflinks'));
-   const selectHero=mountHero(find('.feature'),Math.max(0,hashIndex()),listen,this.motion,this.events.signal);
+   const selectHero=mountHero(find('.feature'),this.hasAttribute('hero-only')?0:Math.max(0,hashIndex()),listen,this.motion,this.events.signal);
    this.track=find('.track');this.stage=find('.stage');
    listen(this.stage,'transitionend',e=>{
      if(e.propertyName==='opacity'&&e.target.matches('.scene')&&e.target.getAttribute('aria-hidden')==='true')e.target.style.visibility='hidden';
@@ -307,7 +307,7 @@ class RivaneJewels extends HTMLElement{
      if(i>=0){selectHero(i);window.scrollTo({top:0,behavior:'instant'})}
    };
    listen(window,'hashchange',openSection);
-   if(location.hash){
+   if(location.hash && !this.hasAttribute('hero-only')){
      if(document.readyState==='complete')openSection();
      else listen(window,'load',openSection,{once:true});
    }
