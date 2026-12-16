@@ -38,7 +38,8 @@
    "flat": "jewels/08-radiant.webp",
    "back": "jewels/08-radiant-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "duet",
@@ -51,7 +52,8 @@
    "flat": "jewels/11-duet.webp",
    "back": "jewels/11-duet-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "serpent",
@@ -64,7 +66,8 @@
    "flat": "jewels/09-serpent.webp",
    "back": "jewels/09-serpent-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "facet",
@@ -77,7 +80,8 @@
    "flat": "jewels/10-facet-rose-link.webp",
    "back": "jewels/10-facet-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "weave",
@@ -90,7 +94,8 @@
    "flat": "jewels/02-rose-weave.webp",
    "back": "jewels/02-rose-weave-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "lion",
@@ -103,7 +108,8 @@
    "flat": "jewels/06-lion.webp",
    "back": "jewels/06-lion-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "canary",
@@ -116,7 +122,8 @@
    "flat": "jewels/07-canary.webp",
    "back": "jewels/07-canary-room.webp",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   },
   {
    "id": "lion-pendant",
@@ -129,7 +136,8 @@
    "flat": "jewels/lion-pendant-v3.webp",
    "back": "",
    "demo": false,
-   "published": true
+   "published": true,
+   "collection": "men"
   }
  ],
  "posts": [

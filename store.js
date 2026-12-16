@@ -14,7 +14,9 @@ if(where==='home'){
 if(where==='shop'||where==='jewellery'){
  // Stores group by the visible tone, not by certified metal. Rose tone sits in the gold store.
  const store=['silver','gold'].includes(params.get('store'))?params.get('store'):'';
- const stock=products.filter(p=>!store||(p.color==='Silver tone')===(store==='silver'));
+ const collection=['men','women'].includes(params.get('collection'))?params.get('collection'):'';
+ const stock=products.filter(p=>(!collection||p.collection===collection)&&(!store||(p.color==='Silver tone')===(store==='silver')));
+ if(collection){const title=collection==='men'?'Men’s collection':'Women’s collection';document.title=title+' | RIVANE';document.querySelector('#store-title').textContent=title;}
  const kinds=[...new Set(stock.map(p=>p.kind).filter(Boolean))];
  if(store){const name=store==='silver'?'Silver store':'Gold store';document.title=name+' | RIVANE';document.querySelector('#store-title').textContent=name;
   document.querySelector(`.stores a[href$="${store}"]`)?.setAttribute('aria-current','page');}
@@ -30,13 +32,13 @@ if(where==='shop'||where==='jewellery'){
   if(sort.value==='low')list.sort((a,b)=>(a.price||Infinity)-(b.price||Infinity));
   if(sort.value==='high')list.sort((a,b)=>b.price-a.price);
   chips.innerHTML=['',...kinds].map(k=>`<button type="button" data-kind="${e(k)}" aria-pressed="${k===kind}">${e(k||'All')}</button>`).join('');
-  document.querySelector('#page-products').innerHTML=list.length?list.map(card).join(''):'<p>No pieces match. Try another category or search.</p>';
+  document.querySelector('#page-products').innerHTML=list.length?list.map(card).join(''):(collection==='women'&&!stock.length?'<p>No pieces in the women’s collection yet.</p>':'<p>No pieces match. Try another category or search.</p>');
   document.querySelector('#result-count').textContent=`${list.length} ${list.length===1?'piece':'pieces'}`;
  };
  chips.addEventListener('click',ev=>{const b=ev.target.closest('[data-kind]');if(b){kind=b.dataset.kind;render();}});
  [search,sort,tone].forEach(el=>el.addEventListener('input',render));
  render();
- if(where==='jewellery' && (store||params.has('kind')||params.has('q'))) requestAnimationFrame(()=>document.querySelector('#shop-collection').scrollIntoView());
+ if(where==='jewellery' && (store||collection||params.has('kind')||params.has('q'))) requestAnimationFrame(()=>document.querySelector('#shop-collection').scrollIntoView());
 }
 
 if(where==='product'){

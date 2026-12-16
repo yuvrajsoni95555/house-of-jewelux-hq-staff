@@ -96,14 +96,14 @@ function mountHero(hero, initial, listen, motion, signal) {
            get('.announcement').textContent='Unable to load this piece. Please try again.';
            continue;
          }
-         const duration=queue.length ? 230 : 350;
+         const duration=queue.length ? 300 : 650;
          backdrop(nextRoom,i);
          const background=fade(nextRoom,[{opacity:0},{opacity:1}],duration).then(()=>backdrop(room,i));
-         await fade(layer,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX('+(-dir*18)+'px)'}],duration*.35);
+         await fade(layer,[{opacity:1,transform:'translateX(0) scale(1)'},{opacity:0,transform:'translateX('+(-dir*32)+'px) scale(.97)'}],duration*.35);
          render(i);
          current=i;
          warm(i);
-         const entry=fade(layer,[{opacity:0,transform:'translateX('+(dir*24)+'px)'},{opacity:1,transform:'translateX(0)'}],duration*.65);
+         const entry=fade(layer,[{opacity:0,transform:'translateX('+(dir*42)+'px) scale(1.04)'},{opacity:1,transform:'translateX(0) scale(1)'}],duration*.65);
          if(!preview && location.protocol!=='file:') history.replaceState(history.state,'','#'+collection[i].slug);
          await Promise.all([background,entry]);
        } catch(error) {
@@ -124,6 +124,14 @@ function mountHero(hero, initial, listen, motion, signal) {
    play();
  }
  const step = dir => show(wrap(target+dir),dir);
+ // Only the homepage hero advances automatically; pause for interaction and accessibility.
+ if(hero.getRootNode().host?.hasAttribute('hero-only')) {
+   const timer=setInterval(()=>{
+     const rect=hero.getBoundingClientRect();
+     if(!motion.matches && !document.hidden && !hero.matches(':hover') && !hero.matches(':focus-within') && rect.bottom>0 && rect.top<innerHeight && !moving) step(1);
+   },3000);
+   signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+ }
  window.RivaneGestures(hero,step,signal);
  listen(hero,'keydown',e=>{
    if(hero.getBoundingClientRect().bottom<=hero.clientHeight*.35 || e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight','ArrowLeft'].includes(e.key)) return;

@@ -3,6 +3,23 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
+test('men and women collections show only their assigned jewellery',()=>{
+ const current=JSON.parse(readFileSync('data/content.json','utf8')).products;
+ assert.ok(current.some(p=>p.collection==='men'));
+ const products=[...current,{id:'women-test',name:'Women test',kind:'Rings',color:'Silver tone',image:'test.webp',collection:'women',price:0}];
+ const run=collection=>{
+  const node=()=>({value:'',innerHTML:'',textContent:'',addEventListener(){},scrollIntoView(){}});
+  const nodes=Object.fromEntries(['#store-title','#page-search','#page-sort','#tone','#kinds','#page-products','#result-count','#shop-collection'].map(k=>[k,node()]));
+  const context={document:{body:{dataset:{page:'jewellery'}},querySelector:s=>nodes[s]||null},location:{search:'?collection='+collection,href:'http://localhost/jewellery.html'},URLSearchParams,URL,products,escapeHtml:x=>String(x),money:n=>String(n),requestAnimationFrame:fn=>fn()};
+  vm.createContext(context);vm.runInContext(readFileSync('store.js','utf8'),context);return nodes;
+ };
+ const men=run('men'),women=run('women');
+ assert.equal(men['#result-count'].textContent,`${current.filter(p=>p.collection==='men').length} pieces`);
+ assert.doesNotMatch(men['#page-products'].innerHTML,/women-test/);
+ assert.match(women['#page-products'].innerHTML,/women-test/);
+ assert.equal(women['#result-count'].textContent,'1 piece');
+});
+
 test('gold collection still renders when the store switch is absent',()=>{
  const products=JSON.parse(readFileSync('data/content.json','utf8')).products;
  const node=()=>({value:'',innerHTML:'',textContent:'',addEventListener(){},scrollIntoView(){}});
