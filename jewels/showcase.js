@@ -16,7 +16,7 @@ const collection = [
  ['07-canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
 ].map(([src,word,name,desc,kind,tone])=>{
  const slug=src.slice(3);
- return {slug,word,name,desc,kind,tone,link:'product.html?id='+(slug==='rose-weave'?'weave':slug),src:url((slug==='facet'?'10-facet-rose-link':slug==='lion-pendant'?'lion-pendant-new':src)+'.webp'),room:url(src+'-room.webp')};
+ return {slug,word,name,desc,kind,tone,link:'product.html?id='+(slug==='rose-weave'?'weave':slug),src:url((slug==='facet'?'10-facet-rose-link':slug==='lion-pendant'?'lion-pendant-glow':src)+'.webp'),room:url(src+'-room.webp')};
 });
 const N=collection.length, total=number(N-1);
 // One foreground ensures that two cutouts or display words can never overlap.
