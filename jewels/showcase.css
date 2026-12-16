@@ -120,6 +120,13 @@ dialog::backdrop{background:#090807b8}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Individual hero compositions */
+.lion-pendant{--w:43%;--h:80%}
+.lion-pendant .room{object-position:67% center}
+.lion-pendant .word{color:#ffddcb59}
+@media(max-width:700px){
+ .lion-pendant .piece{top:34%}
+ .feature-room[data-piece="lion-pendant"]{background-position:69% center}
+}
 .lion{--w:41%;--h:76%}
 .canary{--w:55%;--h:65%}
 .lion .word{font-size:min(22vw,37vh);color:#ffd8b364;letter-spacing:-.05em}

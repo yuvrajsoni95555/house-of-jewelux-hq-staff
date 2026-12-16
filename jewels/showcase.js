@@ -7,6 +7,7 @@ const number = i => String(i+1).padStart(2,'0');
 // Each scene has independent transparent artwork, background and copy.
 const collection = [
  ['08-radiant','RADIANT','Radiant Stud Earrings','Four polished prongs frame each radiant-cut stone. An open V-shaped setting reveals the facets from the side.','Earrings','Graphite'],
+ ['12-lion-pendant','ROAR','Lion Pendant','A sculpted mane of clear stones frames deep red eyes and polished rose-toned fangs.','Pendant','Charcoal'],
  ['11-duet','DUET','Duet Necklaces','Blue and green stones follow one curve. Clear stones trace the other in a silver-toned lattice.','Necklaces','Espresso'],
  ['09-serpent','SERPENT','Serpent Bracelet','Curved rows of clear stones meet a tapered tip on a rose-toned beaded band.','Bracelet','Petrol Blue'],
  ['10-facet','LINK','Rose-Tone Link Ring','A rose-toned linked design with rows of clear stones.','Ring','Deep Plum'],
@@ -157,7 +158,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=edit-story-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=pendant-1')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');

@@ -42,6 +42,20 @@
    "collection": "men"
   },
   {
+   "id": "lion-pendant",
+   "name": "Lion Pendant",
+   "kind": "Pendants",
+   "color": "Rose tone",
+   "price": 0,
+   "description": "A sculpted mane of clear stones frames deep red eyes and polished rose-toned fangs.",
+   "image": "jewels/12-lion-pendant.webp",
+   "flat": "jewels/12-lion-pendant.webp",
+   "back": "jewels/12-lion-pendant-room.webp",
+   "demo": false,
+   "published": true,
+   "collection": "men"
+  },
+  {
    "id": "duet",
    "name": "Duet Necklaces",
    "kind": "Necklaces",
@@ -121,20 +135,6 @@
    "image": "jewels/07-canary.webp",
    "flat": "jewels/07-canary.webp",
    "back": "jewels/07-canary-room.webp",
-   "demo": false,
-   "published": true,
-   "collection": "men"
-  },
-  {
-   "id": "lion-pendant",
-   "name": "Lion Pendant",
-   "kind": "Pendants",
-   "color": "Rose tone",
-   "price": 0,
-   "description": "A rose-toned lion pendant with red eyes and clear stones.",
-   "image": "jewels/lion-pendant-v3.webp",
-   "flat": "jewels/lion-pendant-v3.webp",
-   "back": "",
    "demo": false,
    "published": true,
    "collection": "men"
