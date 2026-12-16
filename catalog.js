@@ -18,8 +18,8 @@ const cartCount=()=>cart.reduce((n,i)=>n+i.quantity,0);
 const subtotal=()=>cart.reduce((n,i)=>n+findProduct(i.id).price*i.quantity,0);
 function save(){
  writeList('rivane-cart',cart);writeList('rivane-wishlist',wishlist);
- document.querySelectorAll('[data-count],[data-cart-count]').forEach(el=>el.textContent=cartCount());
- document.querySelectorAll('[data-wishlist-count]').forEach(el=>el.textContent=wishlist.length);
+ document.querySelectorAll('[data-count],[data-cart-count]').forEach(el=>{const n=cartCount();el.textContent=n;el.hidden=!n;});
+ document.querySelectorAll('[data-wishlist-count]').forEach(el=>{el.textContent=wishlist.length;el.hidden=!wishlist.length;});
 }
 /* Returns false when the line is already at the per-item limit. */
 function addItem(id,size,quantity=1){
