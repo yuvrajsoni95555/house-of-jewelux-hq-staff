@@ -38,7 +38,7 @@ export default async function Product({ params, searchParams }) {
         {write && !main && <form action={place.bind(null, p.id, 'main', photo.id)}><button>Use as main</button></form>}
         {write && <form action={place.bind(null, p.id, 'background', background ? '' : photo.id)}><button>{background ? 'Remove background' : 'Use as background'}</button></form>}
         {media && !main && !background && photo.site_path !== p.image_thumb && <form action={hide.bind(null, p.id, photo.id)}><button>Remove</button></form>}
-        {photo.uploaded && can(staff, 'media:read') && <a href={`/photos/${photo.id}?original`}>Download original</a>}
+        {photo.uploaded && can(staff, 'media:read') && <a href={`/photos/${photo.id}?original=1`}>Download original</a>}
       </li>;
     })}</ul>
     {!p.photos.length && <p>No photos yet.</p>}
