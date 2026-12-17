@@ -1,5 +1,6 @@
 import { ENTITIES } from './entities.js';
 import { allow, deny, record, uuid } from './core.js';
+import { validGstin } from './gst.js';
 
 export const entity = key => (Object.hasOwn(ENTITIES, key) ? { key, table: key, ...ENTITIES[key] } : deny('Unknown page'));
 export const rupees = paise => (paise == null ? '' : (paise / 100).toFixed(2));
@@ -20,6 +21,9 @@ function parse([column, label, type, extra], raw) {
   if (type === 'select' && !extra.includes(value)) deny(`${name}: invalid choice`);
   if (type === 'ref') return uuid(value);
   if (column === 'slug' && !/^[a-z0-9-]+$/.test(value)) deny(`${name}: use a-z, 0-9 and hyphens`);
+  if (column === 'hsn' && !/^\d{4}(\d{2}){0,2}$/.test(value)) deny(`${name}: use 4, 6 or 8 digits`);
+  if (column === 'pin_code' && !/^[1-9]\d{5}$/.test(value)) deny(`${name}: use 6 digits`);
+  if (column === 'gstin' && !validGstin(value)) deny('GSTIN looks invalid');
   return value;
 }
 

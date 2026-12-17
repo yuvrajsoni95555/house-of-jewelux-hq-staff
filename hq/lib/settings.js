@@ -1,4 +1,5 @@
 import { allow, deny, record } from './core.js';
+import { validGstin } from './gst.js';
 
 export const FIELDS = [['business_name', 'Business name'], ['address', 'Address'], ['gstin', 'GSTIN'], ['phone', 'Phone'], ['email', 'Email']];
 
@@ -15,7 +16,7 @@ export const saveSettings = (db, actorId, input) => db.tx(async t => {
     if (value.length > 300) deny(`${label} is too long`);
     return [key, value];
   }));
-  if (data.gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(data.gstin)) deny('GSTIN looks invalid');
+  if (data.gstin && !validGstin(data.gstin)) deny('GSTIN looks invalid');
   await t.query('UPDATE settings SET data = $1', [JSON.stringify(data)]);
   await record(t, actorId, 'settings.saved', 'settings', null, data);
 });

@@ -1,6 +1,7 @@
 /* Stock and orders. Money is paise. Totals are always computed here: from the database price, or the price agreed with the customer when an item has none. */
 import { allow, deny, record, uuid } from './core.js';
 import { parseMoney } from './records.js';
+import { creditRefund } from './invoices.js';
 
 export const NEXT = { pending_payment: ['cancelled'], confirmed: ['processing', 'cancelled'], processing: ['packed', 'cancelled'], packed: ['shipped', 'cancelled'], shipped: ['delivered'], delivered: [], cancelled: [], refund_pending: ['refunded'], refunded: [] };
 
@@ -105,7 +106,10 @@ export const moveOrder = (db, actorId, orderId, to, { courier = '', tracking = '
     if (number && (await t.query('SELECT 1 FROM shipments WHERE tracking_number = $1', [number])).rows.length) deny('This tracking number is already used');
     if (by || number) await t.query("INSERT INTO shipments (order_id, provider, tracking_number, status) VALUES ($1,$2,$3,'shipped')", [order.id, by || 'other', number]);
   }
-  if (status === 'refunded') await t.query("UPDATE payments SET status = 'refunded' WHERE order_id = $1", [order.id]);
+  if (status === 'refunded') {
+    await t.query("UPDATE payments SET status = 'refunded' WHERE order_id = $1", [order.id]);
+    await creditRefund(t, actorId, order.id);
+  }
   await t.query('UPDATE orders SET status = $2 WHERE id = $1', [order.id, status]);
   await history(t, order.id, status, actorId);
   await record(t, actorId, 'order.status_changed', 'order', order.id, { from: order.status, to: status });

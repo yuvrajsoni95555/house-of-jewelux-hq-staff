@@ -1,6 +1,7 @@
 /* Returns follow the policy published on the website: asked within 3 days of delivery, unused, 20% deducted, refunded only after the quality check. */
 import { allow, deny, record, uuid } from './core.js';
 import { receiveStock } from './commerce.js';
+import { creditRefund } from './invoices.js';
 
 export const RETURN_DAYS = 3, REFUND_PERCENT = 80;
 export const RETURN_NEXT = { requested: ['approved', 'rejected'], approved: ['received', 'rejected'], received: ['refunded'], refunded: [], rejected: [] };
@@ -26,7 +27,7 @@ export const requestReturn = (db, actorId, orderId, itemId, quantity, reason) =>
 /* "received" means the piece came back and passed the quality check, so it goes back on sale. */
 export const moveReturn = (db, actorId, returnId, to, reference = '') => db.tx(async t => {
   await allow(t, actorId, needs(to));
-  const row = (await t.query('SELECT r.*, i.variant_id FROM returns r JOIN order_items i ON i.id = r.order_item_id WHERE r.id = $1 FOR UPDATE OF r', [uuid(returnId)])).rows[0] ?? deny('Return not found');
+  const row = (await t.query('SELECT r.*, i.variant_id, i.order_id FROM returns r JOIN order_items i ON i.id = r.order_item_id WHERE r.id = $1 FOR UPDATE OF r', [uuid(returnId)])).rows[0] ?? deny('Return not found');
   if (!RETURN_NEXT[row.status].includes(to)) deny('That step is not allowed for this return');
   if (to === 'received') await receiveStock(t, actorId, row.variant_id, row.quantity, 'Returned by customer');
   if (to === 'refunded') {
@@ -34,6 +35,7 @@ export const moveReturn = (db, actorId, returnId, to, reference = '') => db.tx(a
     if (!ref || ref.length > 100) deny('Enter the refund reference (UTR or transaction id)');
     if ((await t.query('SELECT 1 FROM returns WHERE refund_reference = $1', [ref])).rows.length) deny('This refund reference is already used');
     await t.query('UPDATE returns SET refund_reference = $2, refunded_at = now() WHERE id = $1', [row.id, ref]);
+    await creditRefund(t, actorId, row.order_id, row);
   }
   await t.query('UPDATE returns SET status = $2 WHERE id = $1', [row.id, to]);
   await record(t, actorId, 'return.status_changed', 'return', row.id, { from: row.status, to });

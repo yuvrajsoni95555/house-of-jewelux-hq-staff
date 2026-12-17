@@ -32,3 +32,5 @@ details summary { cursor: pointer; margin: .75rem 0; }
 .products li { border: 1px solid var(--line); padding: .6rem; }
 .products img, .noimage { width: 100%; aspect-ratio: 1; object-fit: contain; background: light-dark(#f0ede6, #1d1b19); }
 .noimage { display: grid; place-items: center; opacity: .7; }
+.sign { text-align: right; margin-top: 2rem; }
+@media print { .noprint { display: none; } main { max-width: none; padding: 0; } .scroll { overflow: visible; } .invoice { font-size: 12px; } }

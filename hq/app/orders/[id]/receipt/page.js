@@ -7,7 +7,7 @@ import { readSettings } from '../../../../lib/settings.js';
 import { UUID } from '../../../../lib/core.js';
 import { can } from '../../../../lib/access.js';
 
-/* A payment receipt, not a GST tax invoice: tax rates are not configured. Print with Ctrl+P. */
+/* A payment receipt, not a GST tax invoice (see /invoices). Print with Ctrl+P. */
 export default async function Receipt({ params }) {
   const { staff, screen } = await enter();
   if (screen) return screen;
