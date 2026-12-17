@@ -10,8 +10,8 @@ import { getProduct, missing } from '../../../lib/products.js';
 import { MAX_MB } from '../../../lib/photos.js';
 import { canStore } from '../../../lib/storage.js';
 import RecordForm from '../../r/[entity]/form.js';
-import { hide, place, upload } from '../actions.js';
-import UploadButton from '../upload-button.js';
+import { attach, hide, place } from '../actions.js';
+import UploadForm from './upload-form.js';
 
 export default async function Product({ params, searchParams }) {
   const { staff, screen } = await enter();
@@ -29,10 +29,7 @@ export default async function Product({ params, searchParams }) {
     {can(staff, 'cms:read') && <p>Changes reach the website only after you <Link href="/publish">publish</Link>.</p>}
 
     <h2>Photos</h2>
-    {media && (canStore() ? <form action={upload.bind(null, p.id)}>
-      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Photos" /><UploadButton />
-      <small>JPG, PNG or WebP, up to {MAX_MB} MB each. Originals are kept safe.</small>
-    </form> : <p>Photo upload is not configured: <code>BLOB_READ_WRITE_TOKEN</code> is missing.</p>)}
+    {media && (canStore() ? <UploadForm slug={p.slug} maxMb={MAX_MB} attach={attach.bind(null, p.id)} /> : <p>Photo upload is not configured: <code>BLOB_READ_WRITE_TOKEN</code> is missing.</p>)}
     <ul className="products">{p.photos.map(photo => {
       const main = photo.site_path === p.image, background = photo.site_path === p.image_scene;
       return <li key={photo.id}>

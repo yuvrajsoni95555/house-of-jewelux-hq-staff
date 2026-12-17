@@ -2,17 +2,15 @@
 import { db } from '../../lib/db.js';
 import { act } from '../../lib/action.js';
 import { deny, UUID } from '../../lib/core.js';
-import { addPhoto, hidePhoto, MAX_MB, placePhoto } from '../../lib/photos.js';
+import { attachPhoto, hidePhoto, placePhoto } from '../../lib/photos.js';
 
 const back = id => (UUID.test(id) ? `/products/${id}` : '/products');
 
-export async function upload(id, form) {
+/* keys: files the browser has just put into private storage */
+export async function attach(id, keys) {
   await act(back(id), async actor => {
-    for (const file of form.getAll('photos').slice(0, 10)) {
-      if (typeof file === 'string') deny('Choose a photo');
-      if (file.size > MAX_MB * 1024 * 1024) deny(`${file.name} is larger than ${MAX_MB} MB`);
-      await addPhoto(db(), actor, id, Buffer.from(await file.arrayBuffer()));
-    }
+    if (!Array.isArray(keys)) deny('Choose a photo');
+    for (const key of keys.slice(0, 10)) await attachPhoto(db(), actor, id, String(key));
   });
 }
 export async function place(id, where, photoId) {

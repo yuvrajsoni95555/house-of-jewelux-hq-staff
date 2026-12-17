@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import { migrate } from '../lib/migrate.js';
 import * as access from '../lib/access.js';
 import { importContent } from '../lib/import.js';
-import { addPhoto, hidePhoto, placePhoto, readPhoto } from '../lib/photos.js';
+import { addPhoto, attachPhoto, hidePhoto, placePhoto, readPhoto } from '../lib/photos.js';
 import { getProduct, listProducts, missing } from '../lib/products.js';
 import { preview, publish } from '../lib/publish.js';
 
@@ -41,6 +41,13 @@ test('photos: original kept untouched, website copy is clean, published only whe
   assert.deepEqual([web.format, web.width, web.exif], ['webp', 1600, undefined]);
   await assert.rejects(readPhoto(db, (await access.addStaff(db, owner.id, 'f@example.com', ['finance_manager']), (await access.signIn(db, { authId: 'f', email: 'f@example.com', secondFactor: true })).id), id, false, store), /permission/);
 
+  saved.set('originals/direct-x1.png', await sharp(photo).png().toBuffer());
+  await assert.rejects(attachPhoto(db, viewer.id, product.id, 'originals/direct-x1.png', store), /permission/);
+  await assert.rejects(attachPhoto(db, owner.id, product.id, 'web/direct.webp', store), /Choose a photo/);
+  const direct = await attachPhoto(db, owner.id, product.id, 'originals/direct-x1.png', store);
+  assert.ok((await readPhoto(db, owner.id, direct, true, store)).bytes.equals(saved.get('originals/direct-x1.png')));
+  assert.equal(saved.size, 4, 'only the small copy is added');
+
   const files = new Set(content.products.flatMap(p => [p.image, p.flat, p.back]).concat(content.posts.map(p => p.cover), content.settings.ogImage));
   const written = [];
   const site = { readSite: async () => ({ head: 'abc', files, content }), writeSite: async (...args) => { written.push(args); return 'def'; } };
@@ -62,5 +69,5 @@ test('photos: original kept untouched, website copy is clean, published only whe
   await hidePhoto(db, owner.id, id);
   const after = await getProduct(db, owner.id, product.id);
   assert.deepEqual([after.image, after.image_scene, after.photos.some(x => x.id === id)], [before.site_path, null, false]);
-  assert.equal(saved.size, 2, 'removing keeps the stored files');
+  assert.equal(saved.size, 4, 'removing keeps the stored files');
 });

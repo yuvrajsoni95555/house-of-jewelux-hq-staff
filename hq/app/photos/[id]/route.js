@@ -9,7 +9,8 @@ export async function GET(request, { params }) {
   try {
     const photo = await readPhoto(db(), (await requireStaff()).id, (await params).id, original);
     if (photo.path) return Response.redirect(`${siteUrl()}/${photo.path}`, 302);
-    return new Response(photo.bytes, { headers: { 'Content-Type': photo.type, 'Cache-Control': 'private, max-age=3600', ...(original && { 'Content-Disposition': `attachment; filename="${photo.name}"` }) } });
+    // streamed, because hosting limits a whole response to 4.5 MB
+    return new Response(new Blob([photo.bytes]).stream(), { headers: { 'Content-Type': photo.type, 'Cache-Control': 'private, max-age=3600', ...(original && { 'Content-Disposition': `attachment; filename="${photo.name}"` }) } });
   } catch (error) {
     if (error instanceof AccessError) return new Response(error.message, { status: 403 });
     throw error;

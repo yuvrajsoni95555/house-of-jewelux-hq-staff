@@ -5,10 +5,18 @@ import { allow, deny, record, uuid } from './core.js';
 import * as storage from './storage.js';
 
 export const MAX_MB = 20;
+export const ORIGINAL = /^originals\/[A-Za-z0-9_.-]{1,250}\.(jpeg|png|webp)$/;
 const TYPES = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const open = bytes => sharp(bytes, { limitInputPixels: 100_000_000 });
 
-export async function addPhoto(db, actorId, productId, bytes, store = storage) {
+/* key: an original that is already in storage */
+export async function attachPhoto(db, actorId, productId, key, store = storage) {
+  await allow(db, actorId, 'media:write');
+  if (!ORIGINAL.test(key)) deny('Choose a photo');
+  return addPhoto(db, actorId, productId, await store.read(key), store, key);
+}
+
+export async function addPhoto(db, actorId, productId, bytes, store = storage, key = '') {
   await allow(db, actorId, 'media:write');
   const product = (await db.query('SELECT id, slug FROM products WHERE id = $1', [uuid(productId)])).rows[0] ?? deny('Product not found');
   if (!bytes.length) deny('Choose a photo');
@@ -22,7 +30,7 @@ export async function addPhoto(db, actorId, productId, bytes, store = storage) {
   const checksum = createHash('sha256').update(bytes).digest('hex');
   const known = (await db.query('UPDATE photos SET hidden_at = NULL WHERE product_id = $1 AND checksum = $2 RETURNING id', [product.id, checksum])).rows[0];
   if (known) return known.id;
-  const original = await store.save(`originals/${product.slug}.${format}`, bytes, TYPES[format]);
+  const original = key || await store.save(`originals/${product.slug}.${format}`, bytes, TYPES[format]);
   const small = await store.save(`web/${product.slug}.webp`, web.data, 'image/webp');
   return db.tx(async t => {
     const path = `media/${product.slug.slice(0, 60)}-${checksum.slice(0, 12)}.webp`;
