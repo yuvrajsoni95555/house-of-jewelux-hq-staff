@@ -1,0 +1,25 @@
+{
+  "name": "rivane-hq",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.1",
+    "next": "^16.5.2",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "node --test \"test/*.mjs\""
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

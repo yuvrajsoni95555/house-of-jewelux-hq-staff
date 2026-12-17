@@ -6,6 +6,6 @@ sitemap.xml
 server.mjs
 test/
 docs/
-database/
+hq/
 .env*
 *.tmp
