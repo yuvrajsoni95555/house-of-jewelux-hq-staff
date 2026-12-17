@@ -13,11 +13,11 @@ if(header){
  header.querySelector('#shared-search-open').addEventListener('click',()=>{
   content.innerHTML='<h2>Search the collection</h2><label for="shared-search">Piece name or metal tone</label><input id="shared-search" type="search" autocomplete="off" placeholder="Try “gold” or “ring”"><div class="shared-results" aria-live="polite"></div>';
   const input=content.querySelector('input'),results=content.querySelector('.shared-results');
-  input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();const hits=products.filter(p=>(p.name+' '+p.color+' '+(p.kind||'')).toLowerCase().includes(q));results.innerHTML=!q?'':hits.length?hits.map(p=>`<a href="product.html?id=${p.id}">${p.name} <span>${p.color} · ${p.price>0?money(p.price):'Price on request'}</span></a>`).join('')+`<a href="jewellery.html?q=${encodeURIComponent(q)}">See all results ↗</a>`:'<p>No results found.</p>';});
+  input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();const hits=products.filter(p=>(p.name+' '+p.color+' '+(p.kind||'')).toLowerCase().includes(q));results.innerHTML=!q?'':hits.length?hits.map(p=>`<a href="product.html?id=${p.id}">${p.name} <span>${p.color} · ${p.price>0?money(p.price):'Price on discussion'}</span></a>`).join('')+`<a href="jewellery.html?q=${encodeURIComponent(q)}">See all results ↗</a>`:'<p>No results found.</p>';});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim())location.href=`jewellery.html?q=${encodeURIComponent(input.value.trim())}`;});
   dialog.showModal();input.focus();
  });
- const renderWish=()=>{content.innerHTML='<h2>Saved pieces</h2><div class="shared-results">'+(wishlist.length?wishlist.map(findProduct).map(p=>`<p class="wish-row"><a href="product.html?id=${p.id}">${p.name}<span>${p.color} · ${p.price>0?money(p.price):'Price on request'}</span></a><button type="button" class="remove-button" data-unwish="${p.id}">Remove</button></p>`).join(''):'<p>No pieces saved yet.</p>')+'</div>';};
+ const renderWish=()=>{content.innerHTML='<h2>Saved pieces</h2><div class="shared-results">'+(wishlist.length?wishlist.map(findProduct).map(p=>`<p class="wish-row"><a href="product.html?id=${p.id}">${p.name}<span>${p.color} · ${p.price>0?money(p.price):'Price on discussion'}</span></a><button type="button" class="remove-button" data-unwish="${p.id}">Remove</button></p>`).join(''):'<p>No pieces saved yet.</p>')+'</div>';};
  content.addEventListener('click',e=>{const b=e.target.closest('[data-unwish]');if(b){toggleWishlist(b.dataset.unwish);renderWish();document.dispatchEvent(new Event('rivane:sync'));}});
  header.querySelector('#shared-wishlist-open').addEventListener('click',()=>{renderWish();dialog.showModal();});
  save();

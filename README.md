@@ -9,7 +9,7 @@ Static jewellery site (GitHub Pages or Vercel). No build step.
 
 ## Not live yet
 
-- Prices are not set, so pieces show "Price on request". Add a price in admin to enable the bag.
+- Prices are not set, so pieces show "Price on discussion". Add a price in admin to enable the bag.
 - Checkout is a demo: no payment is taken and no order is sent to the business.
 - Legal pages, GST, shipping charges and material details need owner input.
 - On Vercel, content comes from Blob storage: save the new content in `/admin` or replace `content.json` there.

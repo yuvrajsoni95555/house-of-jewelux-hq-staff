@@ -1,7 +1,7 @@
 /* Home, shop and product pages. Needs data/site.js, catalog.js and header.js. */
 (()=>{
 const where=document.body.dataset.page,params=new URLSearchParams(location.search),e=escapeHtml;
-const price=p=>p.price>0?money(p.price):'Price on request';
+const price=p=>p.price>0?money(p.price):'Price on discussion';
 const art=p=>`<span class="art" data-kind="${e(p.kind||'')}"${p.back?` style="--room:url('${e(new URL(p.back,location.href).href)}')"`:''}><img src="${e(p.image)}" alt="${e(p.name)}" loading="lazy" decoding="async"></span>`;
 const card=p=>`<article class="piece"><a href="product.html?id=${e(p.id)}">${art(p)}<h3>${e(p.name)}</h3><p>${e(p.kind||'Jewellery')} · ${e(p.color)}</p><p class="piece__price">${price(p)}</p></a></article>`;
 const kinds=[...new Set(products.map(p=>p.kind).filter(Boolean))];
