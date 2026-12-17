@@ -2,6 +2,7 @@
    (fine-grained, this repository only, Contents: read and write). */
 const repo = () => process.env.PUBLISH_REPO || 'yuvrajsoni95555/rivane-storefront';
 const branch = () => process.env.PUBLISH_BRANCH || 'main';
+export const siteUrl = () => process.env.PUBLIC_SITE_URL || 'https://yuvrajsoni95555.github.io/rivane-storefront';
 export const canWrite = () => Boolean(process.env.GITHUB_PUBLISH_TOKEN);
 
 async function api(path, body, method = body ? 'POST' : 'GET') {
@@ -23,10 +24,15 @@ export async function readSite() {
   return { head, files: new Set(tree.map(f => f.path)), content: JSON.parse(Buffer.from(blob.content, 'base64').toString('utf8')) };
 }
 
-/* One commit on top of `head`. If the branch moved meanwhile GitHub refuses, so nobody's work is overwritten. */
+/* files: path to text, or to a Buffer for pictures. One commit on top of `head`. If the branch moved meanwhile GitHub refuses, so nobody's work is overwritten. */
 export async function writeSite(head, files, message) {
   const base = (await api(`git/commits/${head}`)).tree.sha;
-  const tree = await api('git/trees', { base_tree: base, tree: Object.entries(files).map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })) });
+  const entries = [];
+  for (const [path, content] of Object.entries(files)) {
+    const body = Buffer.isBuffer(content) ? { sha: (await api('git/blobs', { content: content.toString('base64'), encoding: 'base64' })).sha } : { content };
+    entries.push({ path, mode: '100644', type: 'blob', ...body });
+  }
+  const tree = await api('git/trees', { base_tree: base, tree: entries });
   const commit = await api('git/commits', { message, tree: tree.sha, parents: [head] });
   await api(`git/refs/heads/${branch()}`, { sha: commit.sha, force: false }, 'PATCH');
   return commit.sha;

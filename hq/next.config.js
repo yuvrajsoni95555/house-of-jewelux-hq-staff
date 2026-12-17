@@ -9,4 +9,6 @@ const headers = [
 ];
 // the repository root, because publishing reuses the storefront's own validation in ../lib
 const root = path.join(import.meta.dirname, '..');
-export default { poweredByHeader: false, turbopack: { root }, outputFileTracingRoot: root, headers: async () => [{ source: '/:path*', headers }] };
+// shortcut: photos pass through a server action; Vercel limits a request to 4.5 MB, so switch to direct Blob uploads before hosting HQ there
+const experimental = { serverActions: { bodySizeLimit: '60mb' }, proxyClientMaxBodySize: '60mb' };
+export default { poweredByHeader: false, experimental, turbopack: { root }, outputFileTracingRoot: root, headers: async () => [{ source: '/:path*', headers }] };

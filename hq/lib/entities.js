@@ -1,10 +1,10 @@
 /* Simple records. Column names come only from this file, never from the request.
-   Field: [column, label, type, extra]. type: text, long, money, date, check, select (extra = options), ref (extra = [table, label column]). A trailing * on the label means required. */
+   Field: [column, label, type, extra]. type: text, long, money, date, check, select (extra = options), ref (extra = [table, label column]). A trailing * on the label means required. more: columns the form folds away. */
 export const ENTITIES = {
-  products: { title: 'Products', module: 'products', fields: [
+  products: { title: 'Products', module: 'products', more: ['care','warranty','certification','hallmark','seo_title','seo_description'], fields: [
     ['name','Name*','text'], ['slug','Web address name*','text'], ['department','Department*','select',['jewellery','clothing']], ['make_type','Made*','select',['ready','custom']], ['status','Status*','select',['draft','active','archived']],
     ['description','Description','long'], ['care','Care','long'], ['warranty','Warranty','text'], ['certification','Certification','text'], ['hallmark','Hallmark','text'], ['seo_title','SEO title','text'], ['seo_description','SEO description','long'],
-    ['kind','Website category','text'], ['collection','Website collection','select',['men','women']], ['image','Main photo (path)','text'], ['image_thumb','Bag photo (path)','text'], ['image_scene','Background photo (path)','text']] },
+    ['kind','Website category','text'], ['collection','Website collection','select',['men','women']]] },
   variants: { title: 'Variants & prices', module: 'products', table: 'product_variants', fields: [
     ['sku','SKU*','text'], ['product_id','Product*','ref',['products','name']], ['price_paise','Selling price ₹*','money'], ['cost_paise','Cost price ₹','money'], ['color_name','Colour','text'], ['size_name','Size','text'],
     ['metal','Metal','text'], ['purity','Purity','text'], ['gemstone','Gemstone','text'], ['weight','Weight','text'], ['dimensions','Dimensions','text'], ['finish','Finish','text']] },

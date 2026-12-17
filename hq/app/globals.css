@@ -27,3 +27,8 @@ details summary { cursor: pointer; margin: .75rem 0; }
   nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; padding-bottom: .3rem; }
   main { padding: 1rem; }
 }
+.products { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+.products li, .products li > a:has(strong) { display: flex; flex-direction: column; gap: .3rem; text-decoration: none; }
+.products li { border: 1px solid var(--line); padding: .6rem; }
+.products img, .noimage { width: 100%; aspect-ratio: 1; object-fit: contain; background: light-dark(#f0ede6, #1d1b19); }
+.noimage { display: grid; place-items: center; opacity: .7; }

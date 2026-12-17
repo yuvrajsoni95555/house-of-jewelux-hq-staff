@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { enter } from '../../../lib/page.js';
 import { db } from '../../../lib/db.js';
 import { can } from '../../../lib/access.js';
@@ -13,6 +13,7 @@ export default async function Records({ params, searchParams }) {
   if (screen) return screen;
   const { entity: key } = await params;
   if (!Object.hasOwn(ENTITIES, key)) notFound();
+  if (key === 'products') redirect('/products');
   const page = entity(key);
   if (!can(staff, `${page.module}:read`)) return <h1>No permission</h1>;
   const { q = '', error } = await searchParams;

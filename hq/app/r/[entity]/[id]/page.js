@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { enter } from '../../../../lib/page.js';
 import { db } from '../../../../lib/db.js';
 import { can } from '../../../../lib/access.js';
@@ -12,6 +12,7 @@ export default async function Edit({ params, searchParams }) {
   if (screen) return screen;
   const { entity: key, id } = await params;
   if (!Object.hasOwn(ENTITIES, key) || !UUID.test(id)) notFound();
+  if (key === 'products') redirect(`/products/${id}`);
   const page = entity(key);
   if (!can(staff, `${page.module}:write`)) return <h1>No permission</h1>;
   const [row, choices, { error }] = await Promise.all([get(db(), staff.id, key, id), options(db(), staff.id, key), searchParams]);
