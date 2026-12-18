@@ -62,7 +62,7 @@ export async function publish(db, actorId, key, site = github, store = storage) 
   for (const [path, stored] of photos) files[path] = await store.read(stored);
   let commit;
   try {
-    commit = await site.writeSite(head, files, 'Publish products from RIVANE HQ');
+    commit = await site.writeSite(head, files, 'Publish products from House of Jewelux HQ Staff');
   } catch (error) {
     if (error.github) deny(error.github === 422 || error.github === 409 ? 'The website was changed by someone else. Try again' : `GitHub refused the change (${error.github}). Check the publish token`);
     throw error;

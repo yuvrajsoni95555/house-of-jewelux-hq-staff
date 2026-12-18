@@ -106,8 +106,8 @@ test('shipping is recorded and settings are limited to owner and administrator',
   assert.equal((await shop.getOrder(db, owner.id, id)).shipment.tracking_number, 'T1');
   await assert.rejects(saveSettings(db, viewer.id, {}), /permission/);
   await assert.rejects(saveSettings(db, owner.id, { gstin: 'abc' }), /GSTIN/);
-  await saveSettings(db, owner.id, { business_name: 'RIVANE' });
-  assert.equal((await readSettings(db, viewer.id, 'orders:read')).business_name, 'RIVANE');
+  await saveSettings(db, owner.id, { business_name: 'House of Jewelux' });
+  assert.equal((await readSettings(db, viewer.id, 'orders:read')).business_name, 'House of Jewelux');
 });
 
 test('returns follow the website policy: 3 days, 80%, stock back once', async () => {

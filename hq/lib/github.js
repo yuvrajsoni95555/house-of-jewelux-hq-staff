@@ -1,15 +1,15 @@
 /* The live site is served by GitHub Pages from this branch. Reading is public; writing needs GITHUB_PUBLISH_TOKEN
    (fine-grained, this repository only, Contents: read and write). */
-const repo = () => process.env.PUBLISH_REPO || 'yuvrajsoni95555/rivane-storefront';
+const repo = () => process.env.PUBLISH_REPO || 'yuvrajsoni95555/house-of-jewelux-storefront';
 const branch = () => process.env.PUBLISH_BRANCH || 'main';
-export const siteUrl = () => process.env.PUBLIC_SITE_URL || 'https://yuvrajsoni95555.github.io/rivane-storefront';
+export const siteUrl = () => process.env.PUBLIC_SITE_URL || 'https://houseofjewelux.com';
 export const canWrite = () => Boolean(process.env.GITHUB_PUBLISH_TOKEN);
 
 async function api(path, body, method = body ? 'POST' : 'GET') {
   const token = process.env.GITHUB_PUBLISH_TOKEN;
   const response = await fetch(`https://api.github.com/repos/${repo()}/${path}`, {
     method, cache: 'no-store', signal: AbortSignal.timeout(20000), body: body && JSON.stringify(body),
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'rivane-hq', ...(token && { Authorization: `Bearer ${token}` }) },
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'house-of-jewelux-hq-staff', ...(token && { Authorization: `Bearer ${token}` }) },
   });
   if (!response.ok) throw Object.assign(new Error(`GitHub answered ${response.status}`), { github: response.status });
   return response.json();

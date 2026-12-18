@@ -1,4 +1,8 @@
-# RIVANE jewellery storefront
+# House of Jewelux HQ Staff
+
+[Admin panel](https://admin.houseofjewelux.com) · [Setup](hq/README.md)
+
+## House of Jewelux jewellery storefront
 
 Static jewellery site (GitHub Pages or Vercel). No build step.
 

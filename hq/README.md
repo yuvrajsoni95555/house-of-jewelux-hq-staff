@@ -1,4 +1,4 @@
-# RIVANE HQ
+# House of Jewelux HQ Staff
 
 Staff portal. Phase 1: sign-in with mandatory 2FA, 12 roles, staff management, audit log.
 

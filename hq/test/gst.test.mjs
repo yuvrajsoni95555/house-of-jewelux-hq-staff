@@ -47,7 +47,7 @@ test('GST bill: needs full details, numbered without gaps, never changes, refund
   await assert.rejects(createInvoice(db, viewer.id, first), /permission/);
   await assert.rejects(createInvoice(db, owner.id, first), /Settings/);
   await assert.rejects(saveSettings(db, owner.id, { gstin: '99ABCDE1234F1Z5' }), /GSTIN/);
-  await saveSettings(db, owner.id, { business_name: 'RIVANE', address: 'Jaipur', gstin: '08ABCDE1234F1Z5' });
+  await saveSettings(db, owner.id, { business_name: 'House of Jewelux', address: 'Jaipur', gstin: '08ABCDE1234F1Z5' });
   await assert.rejects(createInvoice(db, owner.id, first), /address and state of Asha/);
   await assert.rejects(records.save(db, owner.id, 'customers', buyer, { name: 'Asha', state: 'Nowhere' }), /State/);
   await records.save(db, owner.id, 'customers', buyer, { name: 'Asha', address: '1 MI Road', state: 'Rajasthan', pin_code: '302001' });
